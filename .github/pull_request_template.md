@@ -1,16 +1,15 @@
-## What and why
+TL;DR: <!-- one or two sentences on what changes for someone running Recall -->
 
-<!-- What this changes and the problem it solves. Link the issue if there is one. -->
+## What changed
 
-## How I tested it
+-
 
-<!-- Commands you ran and what you checked by hand. -->
+## How I checked
 
-- [ ] `gofmt`, `go vet` and `go test -tags sqlite_fts5 ./...` pass in `apps/server`
-- [ ] `npx tsc --noEmit`, `npx vitest run` and `npx vite build` pass in `apps/app` (if the dashboard changed)
-- [ ] Goldens edited by hand are explained below (if any)
-- [ ] Fixtures use made-up data only
+<!-- Commands you ran and their result, e.g. "go test -tags sqlite_fts5 ./... passes". Before and after screenshots for visible changes. Explain any golden edited by hand. Fixtures use made-up data only. -->
 
-## Notes for the reviewer
+-
 
-<!-- Anything surprising, risky, or left for later. Screenshots for UI changes. -->
+## Changelog
+
+<!-- The line this PR adds under "## Unreleased" in apps/site/content/docs/changelog.mdx, or "None: internal only". -->
