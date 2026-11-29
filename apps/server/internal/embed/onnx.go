@@ -233,5 +233,6 @@ func DefaultLibPath(root string) (string, error) {
 	return p, nil
 }
 
-// RuntimeVersion is the ONNX Runtime the TS build ran (onnxruntime-node).
-const RuntimeVersion = "1.30.0"
+// RuntimeVersion is the ONNX Runtime scripts/fetch-onnxruntime.sh downloads.
+// The TS build ran 1.30.0; 1.31.1 gives the same vectors (TestVectorsMatchGolden).
+const RuntimeVersion = "1.31.1"
