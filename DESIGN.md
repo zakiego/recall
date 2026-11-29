@@ -1,6 +1,13 @@
 # Recall design
 
-The build contracts live in `docs/ui-contract.md` (dashboard) and `docs/site-contract.md` (public site). This file records design calls about Recall as they're made.
+Where the design rules live:
+
+- `docs/style/ui.md`: the look this site shares with the maintainer's other projects (tokens, type, header, footer, buttons, the landing page's section order).
+- `docs/site-contract.md`: what is specific to this product's landing page and docs.
+- `docs/ui-contract.md`: the dashboard.
+- `PRODUCT.md`: who it's for and the facts the UI must not contradict.
+
+This file records design calls about Recall as they're made. A rule that would hold for any project doesn't belong here.
 
 ## Decisions
 
