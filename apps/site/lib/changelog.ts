@@ -1,6 +1,6 @@
-// Parses and checks the docs changelog, the one changelog. The site test
-// (changelog.test.ts) runs the check on every test run, and scripts/release.ts
-// uses the same code to cut a release, so this file imports nothing.
+// Parses and checks the docs changelog, the one changelog. CI runs the check
+// through `node scripts/release.ts check`, and the same script uses this code
+// to cut a release, so this file imports nothing.
 //
 // Shape it expects:
 //   ## Unreleased                 always first, "Nothing yet." when empty
