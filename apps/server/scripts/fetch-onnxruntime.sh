@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Downloads the ONNX Runtime shared library that the embedder loads
-# (internal/embed). It comes out of the onnxruntime-node package on npm, the
-# version the TypeScript build this server replaced ran, so the goldens it
-# wrote still hold. That one tarball has the library for every target we
-# build, and its SHA-256 is pinned below.
+# (internal/embed). It comes out of the onnxruntime-node package on npm. The
+# TypeScript build this server replaced ran 1.30.0 and wrote the goldens;
+# 1.31.1 gives the same vectors, and onnxruntime_go v1.38.0 needs 1.31. That
+# one tarball has the library for every target we build, and its SHA-256 is
+# pinned below.
 #
 # It used to come from the GitHub release archives, but
 # github.com/microsoft/onnxruntime started returning 404 on 2026-11-19, which
@@ -17,9 +18,9 @@
 # Prints the library path. Nothing is downloaded when it is already there.
 set -euo pipefail
 
-version="1.30.0"
+version="1.31.1"
 # SHA-256 of https://registry.npmjs.org/onnxruntime-node/-/onnxruntime-node-$version.tgz
-sha="6e3390d6b783e7be946fad629292799da28d0b42f84856e50d2c1b0383291e75"
+sha="d7a3de2b1bba92614abc74af909cc0ba4f4dd5347735418794edeb58cfef2d22"
 here="$(cd "$(dirname "$0")/.." && pwd)"
 
 target="${1:-}"
