@@ -14,6 +14,8 @@ cd apps/server && go vet -tags sqlite_fts5 ./...
 cd apps/server && go test -tags sqlite_fts5 ./...
 cd apps/app && npx tsc --noEmit && npx vitest run && npx vite build
 node --test integrations/claude-code/test/*.test.mjs
+bash scripts/check-style.sh
+node scripts/release.ts check
 ```
 
 CI runs the same checks. The server tests need the embedding model and ONNX Runtime (README, Development). Many tests compare against golden files in `apps/server/testdata`. If your change alters behavior on purpose, edit the golden by hand and say why in the PR.
