@@ -36,7 +36,7 @@ The binary looks for ONNX Runtime in `lib/onnxruntime/<os-arch>` next to or
 one folder above itself, so run `bin/recall`, not `go run`, or set
 `ONNXRUNTIME_LIB`. `scripts/setup-worktree.sh` links `apps/app/data/models` to
 the main checkout's copy instead of downloading it. The server reads only its
-process environment (no env file loading); see README, Develop.
+process environment (no env file loading); see README, Development.
 
 ### pnpm: use 10.17.0, never a bare `pnpm`
 

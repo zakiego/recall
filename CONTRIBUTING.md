@@ -16,7 +16,7 @@ cd apps/app && npx tsc --noEmit && npx vitest run && npx vite build
 node --test integrations/claude-code/test/*.test.mjs
 ```
 
-CI runs the same checks. The server tests need the embedding model and ONNX Runtime (README, Develop). Many tests compare against golden files in `apps/server/testdata`. If your change alters behavior on purpose, edit the golden by hand and say why in the PR.
+CI runs the same checks. The server tests need the embedding model and ONNX Runtime (README, Development). Many tests compare against golden files in `apps/server/testdata`. If your change alters behavior on purpose, edit the golden by hand and say why in the PR.
 
 ## Conventions
 

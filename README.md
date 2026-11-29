@@ -2,9 +2,11 @@
 
 A self-hosted memory engine for AI agents. You send it chats, notes, URLs or files. It pulls out short facts, keeps them current as things change, and gives them back to your agents through a REST API, an MCP server and a web dashboard.
 
-I built it so Claude Code, claude.ai and my own apps share one memory about me and my projects, on hardware I control. It runs in production at https://recall.zakiego.com (sign-in is invite-only). Docs: https://recall.zakiego.com/docs.
+[Website](https://recall.zakiego.com) · [Docs](https://recall.zakiego.com/docs) · [Changelog](https://recall.zakiego.com/docs/changelog)
 
-![The Memories page: a profile summary and a list of facts, one expanded to show its two versions](docs/images/dashboard-memories.webp)
+![The Memories page: a profile summary and a list of facts, one expanded to show its two versions](docs/screenshots/app-memories-desktop.webp)
+
+I built it so Claude Code, claude.ai and my own apps share one memory about me and my projects, on hardware I control. It runs in production at https://recall.zakiego.com (sign-in is invite-only).
 
 ## Features
 
@@ -52,7 +54,7 @@ Embeddings run on the box with `multilingual-e5-small` in a child process that e
 | Hooks (`integrations/claude-code`) | Node, no dependencies |
 | Deploy | Distroless Docker image, Docker Compose |
 
-## Quick start (Docker)
+## Quick start
 
 You need Docker and an OpenAI-compatible LLM endpoint for extraction.
 
@@ -120,7 +122,11 @@ Every `/v1` route takes `Authorization: Bearer rcl_...`. A key belongs to one wo
 
 MCP tools: `get_playbook`, `add_memory`, `search_memories`, `ask_memory`, `get_profile`, `list_memories`, `upcoming`, `list_people`, `get_person`, `list_documents`, `retry_document`. The full reference is in the [docs](https://recall.zakiego.com/docs) (source in `apps/site/content/docs`).
 
-## Develop
+## Deployment
+
+The Quick start's `docker compose` setup is the deployment. `docs/operations.md` and the [self-hosting docs](https://recall.zakiego.com/docs/self-hosting) cover deploys, backups and restores.
+
+## Development
 
 The JS side is a pnpm workspace pinned to pnpm 10.17.0. Run it as `npx -y pnpm@10.17.0` (a newer global pnpm breaks this repo's `node_modules`). Every Go command takes `-tags sqlite_fts5`.
 
@@ -144,6 +150,10 @@ node --test integrations/claude-code/test/*.test.mjs
 ```
 
 `AGENTS.md` has the repo conventions (migrations, goldens, the RPC contract). `docs/GO-PORT.md` tells how the server was ported from TypeScript to Go with byte-for-byte golden tests. `docs/operations.md` covers deploys, backups and restores.
+
+## Contributing
+
+Bug reports and small fixes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the conventions, and the [code of conduct](CODE_OF_CONDUCT.md) applies. Report a vulnerability privately, the way [SECURITY.md](SECURITY.md) describes.
 
 ## License
 
