@@ -160,6 +160,13 @@ html:has(.lp-root) {
   background: var(--lp-hair);
   color: var(--lp-text);
 }
+/* Links out of the site (GitHub) leave the header on a phone; the footer
+   still has them. */
+@media (max-width: 639px) {
+  .lp-nav-out {
+    display: none;
+  }
+}
 
 /* --------------------------------------------------------------- main */
 .lp-main {
@@ -655,14 +662,15 @@ html:has(.lp-root) {
   align-items: center;
   justify-content: space-between;
   gap: 4px 16px;
-  padding-top: 12px;
-  padding-bottom: 16px;
+  padding-top: 40px;
+  padding-bottom: 40px;
   color: var(--lp-dim);
   font-size: 13px;
 }
 .lp-footer nav {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 0 16px;
 }
 .lp-footer a {
   display: inline-block;
@@ -676,6 +684,10 @@ html:has(.lp-root) {
   transition:
     color 120ms var(--lp-ease),
     text-decoration-color 120ms var(--lp-ease);
+}
+/* The nav links go plain; only the credit keeps its underline. */
+.lp-footer nav a {
+  text-decoration: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .lp-footer a:hover {
