@@ -1,0 +1,41 @@
+---
+title: Changelog
+description: Every Recall release, newest first.
+---
+
+Recall uses [semantic versioning](https://semver.org). Each release is a git tag `vX.Y.Z` on `main`.
+
+- While the version starts with `0.`, a minor bump (`0.2.0`) adds features or changes behavior. A patch bump (`0.1.1`) only fixes things.
+- From `1.0.0` on, a major bump means you have to do something when you upgrade, and the release notes say what.
+- Each release groups its changes by feature. Changes that need action from you on upgrade come first, under "Breaking".
+- Each entry ends with the PR that made it. The first release, `0.1.0`, sums up what existed before this changelog did, so its entries have no link.
+
+## Unreleased
+
+### Memory
+
+- Added: Facts that stay current. New content that contradicts an old fact writes a new version and closes the old one, and unclear conflicts are flagged for review.
+- Added: People. Extraction links facts to the people they mention and matches them by email, handle, name or alias. The dashboard can merge duplicates.
+- Added: Dates and reminders. Facts can carry an event or due date, and an hourly job emails a daily digest of what's due.
+
+### Search
+
+- Added: Fast local search with SQLite FTS5 and sqlite-vec, merged with reciprocal rank fusion. No LLM call on the search path.
+- Added: Ask with citations. One LLM call over the top facts, answered only from them, with every claim linked to a fact.
+
+### Connectors
+
+- Added: Import Gmail messages, and pull changes from apps that expose a changes feed.
+- Added: Claude Code hooks that inject the profile at session start and send the session back at the end.
+
+### Dashboard
+
+- Added: Workspaces with owner, admin and member roles. Sign in with a password or a passkey. Accounts come from the admin CLI or an invite link.
+
+### API
+
+- Added: A REST API, and an MCP server over streamable HTTP at `/mcp` with an API key or OAuth 2.1, so it works as a claude.ai custom connector.
+
+### Self-hosting
+
+- Added: One distroless Docker image, run with Docker Compose, with everything in SQLite.

@@ -112,3 +112,4 @@ jobs:
           PR_TITLE: ${{ github.actor != 'dependabot[bot]' && github.event.pull_request.title || '' }}
           PR_BODY: ${{ github.actor != 'dependabot[bot]' && github.event.pull_request.body || '' }}
         run: bash scripts/check-style.sh
+      - run: node scripts/release.ts check
