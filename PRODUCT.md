@@ -34,3 +34,4 @@ see why an agent said something stale, add something by hand, issue a key for a 
 
 Zinc ramps, Geist and Geist Mono, ui-sdk components styled to match, inset sidebar, sticky
 translucent header. A quiet tool look, not its own brand identity. See `docs/ui-contract.md` for the build contract.
+The public site follows `docs/style/ui.md`.

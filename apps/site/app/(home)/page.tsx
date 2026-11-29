@@ -34,9 +34,11 @@ const jsonLd = {
   name: appName,
   description: siteDescription,
   url: siteUrl,
+  image: `${siteUrl}${siteImage.url}`,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Linux (Docker)",
-  author: { "@type": "Person", name: "Zaki", url: "https://zakiego.com" },
+  author: { "@type": "Person", name: "Zakiego", url: "https://zakiego.com" },
+  sameAs: "https://github.com/zakiego/recall",
 }
 
 export default function HomePage() {

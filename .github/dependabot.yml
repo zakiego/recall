@@ -1,24 +1,24 @@
+# Dependency updates, grouped so each ecosystem opens at most one PR for
+# minor and patch bumps. Majors still come one PR each.
 version: 2
 updates:
-  # The Go server.
   - package-ecosystem: gomod
     directory: /apps/server
     schedule:
       interval: weekly
     groups:
-      go:
-        patterns: ["*"]
-    open-pull-requests-limit: 5
+      go-minor-and-patch:
+        update-types: [minor, patch]
 
-  # The pnpm workspace (dashboard, site, edge worker).
+  # One pnpm workspace at the root covers every app.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
-    open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
     directory: /

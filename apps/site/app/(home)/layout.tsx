@@ -12,8 +12,12 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 }
 
+const GITHUB_URL = "https://github.com/zakiego/recall"
+
 const FOOTER_LINKS = [
   { href: "/docs", text: "Docs" },
+  { href: "/docs/changelog", text: "Changelog" },
+  { href: GITHUB_URL, text: "GitHub", external: true },
   { href: "/privacy", text: "Privacy" },
   { href: "/terms", text: "Terms" },
 ]
@@ -31,6 +35,9 @@ export default function Layout({ children }: LayoutProps<"/">) {
             <Link href="/docs" className="lp-nav">
               Docs
             </Link>
+            <a href={GITHUB_URL} className="lp-nav lp-nav-out">
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
             {/* The dashboard is the app on the same host, not a page of this
                 site, so it's a plain link with no client-side routing. */}
             <a href="/app" className="lp-nav">
@@ -47,11 +54,17 @@ export default function Layout({ children }: LayoutProps<"/">) {
           built by <a href="https://zakiego.com">Zakiego</a>
         </p>
         <nav aria-label="Footer">
-          {FOOTER_LINKS.map((l) => (
-            <Link key={l.href} href={l.href}>
-              {l.text}
-            </Link>
-          ))}
+          {FOOTER_LINKS.map((l) =>
+            l.external ? (
+              <a key={l.href} href={l.href}>
+                {l.text} <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <Link key={l.href} href={l.href}>
+                {l.text}
+              </Link>
+            ),
+          )}
         </nav>
       </footer>
     </div>

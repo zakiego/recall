@@ -5,7 +5,7 @@ export const siteUrl = "https://recall.zakiego.com"
 export const siteDescription =
   "A self-hosted memory engine for AI agents. It turns chats, text, URLs and files into versioned facts and serves them through a REST API, an MCP server and a dashboard."
 export const siteImage = {
-  url: "/og.png",
+  url: "/og.png?v=2",
   width: 1200,
   height: 630,
   alt: "Recall: memory for AI agents that keeps its history",
