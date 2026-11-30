@@ -40,6 +40,16 @@ Open Settings, Developer, Edit Config, merge the `recall` entry into `mcpServers
 
 The header value goes through `AUTH_HEADER` because Claude Desktop on Windows splits arguments that contain spaces. `mcp-remote` refuses plain `http://` unless the host is `localhost`, so a self-hosted server on another machine without TLS also needs `--allow-http` in `args`.
 
+## Claude on the web
+
+claude.ai signs in with OAuth instead of a key. It calls your server from the internet, so the address has to be public and HTTPS, not `localhost`.
+
+1. In Claude, open Settings, then Connectors, then **Add custom connector**.
+2. Paste your server's MCP address, like `https://recall.example.com/mcp`. Leave the OAuth client ID and secret empty.
+3. Claude opens Recall. Log in, pick a workspace and press **Allow**.
+
+The connector reaches that one workspace until you remove it.
+
 ## Other MCP clients
 
 Clients with a settings form take three values:
@@ -63,8 +73,6 @@ Claude Code's `.mcp.json` and Cursor's `mcp.json` take this shape. Other clients
   }
 }
 ```
-
-**claude.ai.** Custom connectors normally sign in with OAuth, and Recall uses a key. To send it, claude.ai needs the Request headers field when adding the connector, which is a beta that only some organization Owners see. Without it, use Claude Desktop or Claude Code.
 
 ## REST
 
