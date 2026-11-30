@@ -4,6 +4,9 @@ A self-hosted memory engine for AI agents. You send it chats, notes, URLs or fil
 
 [Website](https://recall.zakiego.com) · [Docs](https://recall.zakiego.com/docs) · [Changelog](https://recall.zakiego.com/docs/changelog)
 
+> [!NOTE]
+> Recall is experimental and still early. Things may change between releases, so keep a backup of anything you care about.
+
 ![The Memories page: a profile summary and a list of facts, one expanded to show its two versions](docs/screenshots/app-memories-desktop.webp)
 
 I built it so Claude Code, claude.ai and my own apps share one memory about me and my projects, on hardware I control. It runs in production at https://recall.zakiego.com (sign-in is invite-only).
