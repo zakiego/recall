@@ -75,7 +75,7 @@ export function ArchitectureDiagram({ children }: Props) {
             <Node icon={HardDrive} title="Data volume" detail="/data, recall.db" />
           </Group>
         </div>
-        <Arrow responsive grow label={mono("POST /v1/chat")} />
+        <Arrow responsive grow label={mono("POST /v1/chat/completions")} />
         <Node icon={BrainCircuit} title="LLM gateway" detail="extract, profile, ask" className="@2xl:mx-0 @2xl:w-44 @2xl:self-center" />
       </div>
     </Diagram>
