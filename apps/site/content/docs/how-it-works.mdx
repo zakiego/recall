@@ -153,7 +153,7 @@ A `profile` job rebuilds it from up to 80 static and 120 dynamic facts. It's que
 
 Ask turns a question into a short answer written only from stored facts.
 
-1. The request queues an `ask` job and waits for it. Asks run in their own slot next to background work, so an ask doesn't wait for a running extraction. It waits only when two other asks are already running.
+1. The request queues an `ask` job and waits for it. Asks run in their own slot next to background work, so an ask doesn't wait for a running extraction. It waits only when both slots are busy, with two asks or with an ask and a background job.
 2. The job searches the container with the question and takes the top 12 facts. With `include_chunks`, it also takes the top 6 chunks (each cut to 1,500 characters for the prompt).
 3. Facts are shown to the model as `m1`, `m2`, ... with their kind and date. Chunks as `c1`, `c2`, .... The profile goes along as background and can't be cited.
 4. The model returns `{ answer, covered }`. Recall swaps each cited ref for a footnote number in order of first use (`[1]`, `[2]`) and returns `citations` that map each number to the real memory or chunk id. Refs the model made up are removed.
