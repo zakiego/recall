@@ -47,34 +47,36 @@ Embeddings run on the box with `multilingual-e5-small` in a child process that e
 
 ## Quick start
 
-You need Docker and an OpenAI-compatible LLM endpoint for extraction.
+You need Docker and an OpenAI-compatible LLM endpoint. Recall uses it to pull facts out of what you send.
 
 ```bash
 git clone https://github.com/zakiego/recall.git && cd recall
-cp env.example .env           # then set RECALL_URL, SESSION_SECRET, GATEWAY_URL, GATEWAY_KEY
+cp env.example .env           # set SESSION_SECRET, GATEWAY_URL, GATEWAY_KEY and EXTRACT_MODEL
 docker compose up -d --build  # serves on 127.0.0.1:4800
-docker compose exec app recall create-user me --workspace me --new-workspace   # prompts for a password
+docker compose exec app recall create-user alice   # asks for a password, 12 characters or more
 ```
 
-Open http://localhost:4800/app and sign in. Create an API key under Settings, API keys, then:
+Open http://localhost:4800/app and log in. Create a key under **API keys** in the sidebar, then:
 
 ```bash
-curl -X POST http://localhost:4800/v1/memories?wait=1 \
-  -H "authorization: Bearer $KEY" -H 'content-type: application/json' \
-  -d '{"container":"me","content":"I switched to Puma running shoes."}'
+export RECALL_KEY=rcl_...
+
+curl -X POST "http://localhost:4800/v1/memories?wait=1" \
+  -H "Authorization: Bearer $RECALL_KEY" -H "Content-Type: application/json" \
+  -d '{"content":"I switched to Puma running shoes."}'
 
 curl -X POST http://localhost:4800/v1/search \
-  -H "authorization: Bearer $KEY" -H 'content-type: application/json' \
-  -d '{"container":"me","q":"what shoes"}'
+  -H "Authorization: Bearer $RECALL_KEY" -H "Content-Type: application/json" \
+  -d '{"q":"what shoes"}'
 ```
 
 Connect Claude Code over MCP:
 
 ```bash
-claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer $KEY"
+claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer $RECALL_KEY"
 ```
 
-The port is published on loopback only. Put a reverse proxy or tunnel with TLS in front of it for anything beyond your own machine, and set `RECALL_URL` to that public origin.
+The [quickstart](https://recall.zakiego.com/docs/quickstart) has what each step should print and what to check when it doesn't. The port is published on loopback only. Put a reverse proxy or tunnel with TLS in front of it for anything beyond your own machine, and set `RECALL_URL` to that public origin.
 
 ## Configuration
 
