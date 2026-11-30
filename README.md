@@ -25,7 +25,7 @@ I built it so Claude Code, claude.ai and my own apps share one memory about me a
 
 ## How it works
 
-![How Recall fits together: agents, apps and the dashboard call one Go binary over REST, MCP and /app; its HTTP API and job loop (ingest, extract, profile) use SQLite with FTS5 and sqlite-vec and an ONNX Runtime embedder, and call an outside LLM gateway over HTTP](docs/diagrams/architecture.svg)
+![How Recall fits together: agents, apps and the dashboard call one Go binary over REST, MCP and /app; its HTTP API and job loop (ingest, extract, profile, ask) use SQLite with FTS5 and sqlite-vec and an ONNX Runtime embedder, and call an outside LLM gateway over HTTP](docs/diagrams/architecture.svg)
 
 1. `POST /v1/memories` stores the document and queues an ingest job. It returns 202 right away.
 2. Ingest fetches or parses the content (readable HTML, PDF, text, chat), chunks it and embeds the chunks.

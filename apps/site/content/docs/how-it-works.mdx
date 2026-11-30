@@ -3,10 +3,10 @@ title: How it works
 description: The pipeline end to end, from a POST to stored facts, search, profiles and Ask, with the real limits from the code.
 ---
 
-Every piece of content goes through the same path: it's stored as a document, turned into chunks and vectors, read by an LLM that writes facts, and then indexed for search. All LLM work runs in a background job loop, one job at a time.
+Every piece of content goes through the same path: it's stored as a document, turned into chunks and vectors, read by an LLM that writes facts, and then indexed for search. All LLM work runs in a background job loop, one background job at a time, plus one slot only an ask can take.
 
 <PipelineDiagram>
-Content comes in three ways: POST /v1/memories, the add_memory MCP tool, or the dashboard's Add page. Each one stores a documents row with status queued and queues an ingest job. The job loop runs one job at a time. Ingest resolves the text (as is, a chat, a URL through Readability, or a PDF through unpdf), masks secrets and card numbers, chunks it into about 800 words with 100 words of overlap, embeds the chunks with multilingual-e5-small, and writes chunks, chunks_fts and chunks_vec. Extract reads windows of up to 3,000 words (at most 10), each with the 20 most related current memories, makes one LLM call per window through the gateway, and adds, updates, invalidates or flags conflicts, after the sensitive-data guard and dedupe. Then the document is done. When facts changed, a profile job rebuilds the container's static and dynamic summary. Everything lands in SQLite. Search reads it with FTS5 (bm25) and sqlite-vec (cosine), merged with reciprocal rank fusion, with no LLM call. Ask queues an ask job in the same loop, searches the top 12 facts (plus 6 chunks if asked), makes one LLM call and returns citations.
+Content comes in three ways: POST /v1/memories, the add_memory MCP tool, or the dashboard's Add page. Each one stores a documents row with status queued and queues an ingest job. The job loop runs one background job at a time, plus one slot only an ask can take. Ingest resolves the text (as is, a chat, a URL through Readability, or a PDF through unpdf), masks secrets and card numbers, chunks it into about 800 words with 100 words of overlap, embeds the chunks with multilingual-e5-small, and writes chunks, chunks_fts and chunks_vec. Extract reads windows of up to 3,000 words (at most 10), each with the 20 most related current memories, makes one LLM call per window through the gateway, and adds, updates, invalidates or flags conflicts, after the sensitive-data guard and dedupe. Then the document is done. When facts changed, a profile job rebuilds the container's static and dynamic summary. Everything lands in SQLite. Search reads it with FTS5 (bm25) and sqlite-vec (cosine), merged with reciprocal rank fusion, with no LLM call. Ask queues an ask job in the same loop, searches the top 12 facts (plus 6 chunks if asked), makes one LLM call and returns citations.
 </PipelineDiagram>
 
 ## Ingest
@@ -44,7 +44,7 @@ Chunks are written to `chunks`, `chunks_fts` (FTS5, `porter unicode61 remove_dia
 
 ## Extraction
 
-Extraction sends the document to an LLM through an OpenAI-compatible LLM gateway's `POST /v1/chat/completions` endpoint, streamed. The gateway is shared with other projects, so Recall never holds more than one call: the job loop runs one job at a time.
+Extraction sends the document to an LLM through an OpenAI-compatible LLM gateway's `POST /v1/chat/completions` endpoint, streamed. The gateway is shared with other projects, so Recall never holds more than two calls: one for background work and one for an ask.
 
 How a document is read:
 
@@ -60,8 +60,13 @@ Content, stored facts and questions are passed to the model between `<<<` and `>
 
 ### Jobs, retries and priority
 
-- Job types: `ingest`, `extract`, `profile` and `ask`.
-- One job runs at a time. `ask` jobs go ahead of everything else, then the oldest due job.
+- Job types:
+  - `ingest`, `extract`, `profile` and `ask`, described on this page.
+  - `reminders`: sends the [email reminders](/docs/dates-and-reminders#email-reminders).
+  - `backfill_dates`: [dates older facts](/docs/dates-and-reminders#dating-older-facts).
+  - `people_backfill`: links older facts to [people](/docs/people#backfill).
+  - `app_sync`: pulls changes from a [feed](/docs/feeds).
+- One background job runs at a time, plus one slot only an ask can take. `ask` jobs go ahead of everything else, then the oldest due job.
 - A failed job is retried after 30 s, then 2 minutes, then 10 minutes. The fourth failure is final and the document is marked `failed` with the error. If the gateway sends `Retry-After`, the wait is at least that long.
 - Asks are never retried: whoever asked is gone by the time a retry would run.
 - When the server restarts, jobs that were running are queued again, except asks, which fail.
@@ -144,7 +149,7 @@ A `profile` job rebuilds it from up to 200 current facts. It's queued when an ex
 
 Ask turns a question into a short answer written only from stored facts.
 
-1. The request queues an `ask` job and waits for it. Asks run before background work, but one job runs at a time, so an ask waits for a running job to finish.
+1. The request queues an `ask` job and waits for it. Asks run in their own slot next to background work, so an ask doesn't wait for a running extraction. It waits only when two other asks are already running.
 2. The job searches the container with the question and takes the top 12 facts. With `include_chunks`, it also takes the top 6 chunks (each cut to 1,500 characters for the prompt).
 3. Facts are shown to the model as `m1`, `m2`, ... with their kind and date. Chunks as `c1`, `c2`, .... The profile goes along as background and can't be cited.
 4. The model returns `{ answer, covered }`. Recall swaps each cited ref for a footnote number in order of first use (`[1]`, `[2]`) and returns `citations` that map each number to the real memory or chunk id. Refs the model made up are removed.

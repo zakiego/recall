@@ -81,7 +81,7 @@ Chunks are the document's text cut into pieces of about 800 words with 100 words
 
 ## Jobs
 
-All slow work runs in a background job loop inside the same process, one job at a time.
+All slow work runs in a background job loop inside the same process, one background job at a time, plus one slot only an ask can take.
 
 | Type | What it does |
 |---|---|
@@ -89,6 +89,10 @@ All slow work runs in a background job loop inside the same process, one job at 
 | `extract` | Calls the LLM, writes facts, marks the document `done`, queues `profile` if anything changed. |
 | `profile` | Rebuilds the container's static and dynamic summary. |
 | `ask` | Answers one question for a waiting request. |
+| `reminders` | Sends the [email reminders](/docs/dates-and-reminders#email-reminders). |
+| `backfill_dates` | [Dates older facts](/docs/dates-and-reminders#dating-older-facts). |
+| `people_backfill` | Links older facts to [people](/docs/people#backfill). |
+| `app_sync` | Pulls changes from a [feed](/docs/feeds). |
 
 Asks go first. Other jobs run oldest first and retry after 30 s, 2 minutes and 10 minutes before giving up. See [jobs, retries and priority](/docs/how-it-works#jobs-retries-and-priority).
 
