@@ -72,7 +72,7 @@ curl -X POST https://recall.zakiego.com/v1/memories \
   -F container=alice
 ```
 
-An unsupported file type is accepted here and fails later in the ingest job. The document then ends up `failed` with `unsupported file type: ...`.
+An unsupported file type is accepted here and fails later in the ingest job. The job is retried three times (after 30 s, 2 minutes and 10 minutes), so the document stays `processing` for about 12.5 minutes before it ends up `failed` with `unsupported file type: ...`.
 
 ### Query parameters
 
@@ -138,7 +138,7 @@ curl -X POST "https://recall.zakiego.com/v1/memories?wait=1" \
 - `updated`: new versions of older facts. `supersedesId` is the version it replaced.
 - `invalidated`: how many facts the document closed without a replacement.
 - A fact with a `reviewNote` conflicts with another one and is flagged for review.
-- A `failed` document also returns `200`, with `"status": "failed"` and `error` set.
+- A `failed` document also returns `200`, with `"status": "failed"` and `error` set. A failing add stays `processing` through three retries (about 12.5 minutes) before it's `failed`, so `wait=1` usually times out first.
 
 The default wait is 60 s. Set `wait_timeout` (seconds, up to 120) to change it. On timeout you get `202` with `"settled": false` and no fact lists:
 

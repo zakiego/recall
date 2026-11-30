@@ -78,7 +78,7 @@ When the container has no current facts (and, with `include_chunks`, no chunks e
 |---|---|---|
 | `400` | `invalid_request` | Missing or empty `question` |
 | `429` | `rate_limited` | Ask only: more than 60 asks in 10 minutes on one key. `Retry-After` says how many seconds to wait. |
-| `502` | `gateway_error` | The LLM gateway returned an error |
+| `502` | `gateway_error` | The LLM gateway returned an error. With no `GATEWAY_KEY` on the server, the message is `The gateway failed: GATEWAY_KEY is not set` |
 | `502` | `bad_answer` | The model's reply couldn't be read, even after one retry |
 | `502` | `gateway_unreachable` | The gateway couldn't be reached |
 | `503` | `jobs_disabled` | The job loop is off on this server, so nothing can answer |

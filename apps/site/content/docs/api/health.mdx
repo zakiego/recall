@@ -36,3 +36,4 @@ This happens when a deploy ran a new image that migrated the database and then r
 |---|---|
 | `200` | Healthy |
 | `503` | The database is newer than the running build |
+| `500` | The database couldn't be read. The body is the plain text `Internal Server Error` |
