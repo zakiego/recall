@@ -13,6 +13,7 @@ import {
   Inbox,
   KeyRound,
   LayoutDashboard,
+  Link2,
   Lightbulb,
   ListChecks,
   MessageCircleQuestionMark,
@@ -142,6 +143,30 @@ export function AskDiagram({ children }: Props) {
       <Node icon={TextQuote} title="Citations" detail="[m3] → [1], made-up refs dropped" />
       <Arrow />
       <Node icon={Braces} title="Response" detail="answer, covered, citations, model, timingMs" />
+    </Diagram>
+  )
+}
+
+export function PeopleDiagram({ children }: Props) {
+  return (
+    <Diagram description={children}>
+      <Node icon={FileText} title="Document" />
+      <Arrow />
+      <Node icon={BrainCircuit} title="Extract call" detail="one LLM call" />
+      <Fork>
+        {[
+          <div key="facts">
+            <Node stack icon={ListChecks} title="Facts" detail="add, update, conflict" />
+          </div>,
+          <div key="people" className="flex flex-col">
+            <Node stack icon={Users} title="People block" detail="name, role, email, handle, which facts" />
+            <Arrow />
+            <Node stack icon={Search} title="Match or create" detail="a person in the container" />
+            <Arrow />
+            <Node stack icon={Link2} title="Link" detail="person to those facts" />
+          </div>,
+        ]}
+      </Fork>
     </Diagram>
   )
 }

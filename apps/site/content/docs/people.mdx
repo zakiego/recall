@@ -11,16 +11,9 @@ A person has a name, aliases, a role or title, an organization, any emails and h
 
 Extraction finds them. Next to the facts it writes, the extract call returns a small `people` block: who is named, and in which of the new facts. Recall then matches each name to a person in the container, or creates one.
 
-```text
-document -> extract call -> facts (add, update, conflict)
-                         -> people: [{ name, role, organization, email, handle, facts: ["a1", "u2"] }]
-                                       |
-                                       v
-                      match to a person in the container, or create one
-                                       |
-                                       v
-                          link the person to those facts
-```
+<PeopleDiagram>
+A document goes to the extract call, one LLM call. It returns two things: the facts (add, update, conflict) and a people block with each person's name, role, organization, email and handle, and which of the new facts mention them. Recall matches each person in the block to a person in the container, or creates one, then links that person to those facts.
+</PeopleDiagram>
 
 Facts saved before people existed have no links. The [backfill](#backfill) adds them.
 
