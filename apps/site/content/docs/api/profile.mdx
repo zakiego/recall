@@ -3,6 +3,8 @@ title: Profile
 description: The container's static and dynamic summary, the facts behind it, and an optional search.
 ---
 
+The profile is a short summary of a container, written from its facts. Agents read it at the start of a task.
+
 ## GET /v1/profile
 
 Returns the stored profile of a container and its newest current facts. It reads what's already there and never calls the LLM. The summaries are rebuilt in the background after facts change (see [profile](/docs/how-it-works#profile)).

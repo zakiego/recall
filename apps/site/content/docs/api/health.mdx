@@ -3,6 +3,8 @@ title: Health
 description: The unauthenticated health check, and what a 503 means.
 ---
 
+The health check needs no key, so a proxy, Compose or a monitor can call it.
+
 ## GET /health
 
 No authentication. The container's health check and the deploy script read its status, so anything that makes the app unsafe to serve turns it non-200.

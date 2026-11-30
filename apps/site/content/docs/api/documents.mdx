@@ -3,6 +3,8 @@ title: Documents
 description: Check a document's processing status, or delete it and its chunks.
 ---
 
+A document is what you sent to `POST /v1/memories`. These routes show where its processing got to, and delete it.
+
 ## GET /v1/documents/:id
 
 Returns one document without its text. Use it to poll an add that you didn't `wait` on.

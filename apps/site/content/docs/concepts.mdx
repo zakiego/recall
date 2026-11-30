@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: Workspaces, containers, facts, documents and jobs, and how they relate.
+description: How workspaces, containers, facts, documents and jobs fit together.
 ---
 
 <ConceptsDiagram>
@@ -43,11 +43,11 @@ A memory is one fact. The API calls them memories. Ids look like `mem_...`.
 | `conflictsWithId` | The other fact in its newest conflict, or `null`. Resolving, editing or deleting either side clears the note on both. Facts flagged before this field existed have `null`. |
 | `createdAt` | Unix milliseconds. |
 
-**Static vs dynamic.** Static facts are stable traits: a name, a birthplace, a native language, long-held values. Dynamic facts change: a current job, project status, recent preferences, plans. The profile has one summary per kind.
+Static vs dynamic. Static facts are stable traits: a name, a birthplace, a native language, long-held values. Dynamic facts change: a current job, project status, recent preferences, plans. The profile has one summary per kind.
 
-**Keywords in two languages.** The keywords exist so a search in Indonesian finds a fact written in English, and the other way round. They're indexed in FTS5 next to the fact (at half its weight) and are part of the text that gets embedded.
+Keywords in two languages. The keywords exist so a search in Indonesian finds a fact written in English, and the other way round. They're indexed in FTS5 next to the fact (at half its weight) and are part of the text that gets embedded.
 
-**History.** Facts are never edited in place. A change writes a new row that points back at the old one, and the old one gets a `validTo`. A delete only sets `validTo`. See [supersede and version chains](/docs/how-it-works#supersede-and-version-chains).
+History. Facts are never edited in place. A change writes a new row that points back at the old one, and the old one gets a `validTo`. A delete only sets `validTo`. See [supersede and version chains](/docs/how-it-works#supersede-and-version-chains).
 
 ## Documents
 

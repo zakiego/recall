@@ -3,6 +3,8 @@ title: Dates and reminders
 description: Facts can carry when something happened and when it ends or is due. Recall lists what is coming up and can email you before it does.
 ---
 
+Recall keeps two optional dates on each fact, lists the ones coming up, and can email you a digest before they're due.
+
 ## Two dates per fact
 
 A fact can have two optional dates:
@@ -18,10 +20,10 @@ Dates live next to the fact, not inside the search index. A fact's text can stil
 
 ## Where dates come from
 
-- **Extraction.** When Recall reads a document, the model fills a date only when the content states it or clearly implies it ("signed today", "ends next March"). It never guesses.
-- **Relative dates** ("next Friday", "in two weeks") resolve against the document's date, not the day extraction runs. Send `document_date` (YYYY-MM-DD) with [`POST /v1/memories`](/docs/api/memories) or `add_memory`, for example an email's sent date. Without it, Recall uses `metadata.date` when that is a full date, then the day the document was added. A retried extraction next week reads "today" the same way.
-- **Updates.** When new content updates a fact and says nothing about its dates, the new version keeps them. New content can change a date or clear it.
-- **Editing.** In the dashboard, Edit has Happened and Due fields with a Day, Month or Year choice. Over the API, `PATCH /v1/memories/:id` takes `event_date` and `due_date` (a short date, or `null` to clear). A date change writes a new version, like any edit, so the history shows what the date used to be.
+- Extraction. When Recall reads a document, the model fills a date only when the content states it or clearly implies it ("signed today", "ends next March"). It never guesses.
+- Relative dates ("next Friday", "in two weeks") resolve against the document's date, not the day extraction runs. Send `document_date` (YYYY-MM-DD) with [`POST /v1/memories`](/docs/api/memories) or `add_memory`, for example an email's sent date. Without it, Recall uses `metadata.date` when that is a full date, then the day the document was added. A retried extraction next week reads "today" the same way.
+- Updates. When new content updates a fact and says nothing about its dates, the new version keeps them. New content can change a date or clear it.
+- Editing. In the dashboard, Edit has Happened and Due fields with a Day, Month or Year choice. Over the API, `PATCH /v1/memories/:id` takes `event_date` and `due_date` (a short date, or `null` to clear). A date change writes a new version, like any edit, so the history shows what the date used to be.
 
 ## Dating older facts
 

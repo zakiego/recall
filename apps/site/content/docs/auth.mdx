@@ -1,6 +1,6 @@
 ---
 title: Auth
-description: Users, passkeys, invites, roles, API keys, sessions and the protections around them.
+description: How people sign in to the dashboard and how agents get an API key.
 ---
 
 Recall has two ways in. People sign in to the dashboard at `/app` with a username and password or a passkey. Agents call `/v1` and `/mcp` with an API key. Sign-in runs at `/api/auth/*`.
@@ -30,17 +30,23 @@ Owners and admins invite people from **Members** in the sidebar (`/app/settings/
 <Steps>
 <Step>
 
-**Create a link.** Pick a role and copy the link, `http://localhost:4800/app/invite/<token>`. It's shown once, like an API key. Only the token's sha256 hash is stored.
+### Create a link
+
+Pick a role and copy the link, `http://localhost:4800/app/invite/<token>`. It's shown once, like an API key. Only the token's sha256 hash is stored.
 
 </Step>
 <Step>
 
-**Send it.** It's good for 7 days and works once.
+### Send it
+
+It's good for 7 days and works once.
 
 </Step>
 <Step>
 
-**The invitee opens it.** Someone who isn't signed in picks a username and password. The account, the membership and a session are created in one step. Someone who is already signed in just joins, and the workspace becomes their active one.
+### The invitee opens it
+
+Someone who isn't signed in picks a username and password. The account, the membership and a session are created in one step. Someone who is already signed in just joins, and the workspace becomes their active one.
 
 </Step>
 </Steps>

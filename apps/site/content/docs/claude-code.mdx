@@ -7,7 +7,7 @@ Recall ships two user-level [Claude Code hooks](https://code.claude.com/docs/en/
 
 ## What happens
 
-**At start.** `SessionStart` calls `GET /v1/profile` with `q` set to the project name. The project name is the git remote's repo name, so a worktree still reads as its repo. The hook injects at most 1,500 characters as additional context:
+At start. `SessionStart` calls `GET /v1/profile` with `q` set to the project name. The project name is the git remote's repo name, so a worktree still reads as its repo. The hook injects at most 1,500 characters as additional context:
 
 ```text
 <recall-memory container="default">
@@ -24,7 +24,7 @@ Every `<` and `>` in the facts becomes `‹` and `›`, so nothing inside can cl
 
 The hook has 1.8 seconds. On a timeout, an error or a missing key it prints nothing, and the session starts as usual.
 
-**At the end.** `SessionEnd` starts a detached worker and exits right away, so closing Claude Code never waits on the network. The worker:
+At the end. `SessionEnd` starts a detached worker and exits right away, so closing Claude Code never waits on the network. The worker:
 
 1. Reads the transcript and keeps your prompts and Claude's prose replies. Tool calls, tool output, thinking, subagent chatter and code blocks are dropped.
 2. Skips the session if it had fewer than 2 prompts, if the prompts total under 20 characters, or if the transcript is over 64 MB. One-shot `claude -p` jobs fall in this group.

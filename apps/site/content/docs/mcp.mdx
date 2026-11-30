@@ -344,6 +344,6 @@ A document that isn't failed, or an id from another workspace, returns an error 
 
 ## Notes
 
-- **wait**: `add_memory` with `wait: true` holds the call until the document is done or failed, up to a fixed 60 s. Extraction runs in the single job loop, so the wait queues behind other work. On timeout the document keeps processing.
-- **source_id**: pass your own id for the source (for example `gmail:<message id>`) so an agent that sees the same email twice doesn't add it twice. A repeat in the same container returns the existing document with `"duplicate": true` and `"note": "Already saved under this source_id."`. With `wait`, it waits on that document.
+- `wait`: `add_memory` with `wait: true` holds the call until the document is done or failed, up to a fixed 60 s. Extraction runs in the single job loop, so the wait queues behind other work. On timeout the document keeps processing.
+- `source_id`: pass your own id for the source (for example `gmail:<message id>`) so an agent that sees the same email twice doesn't add it twice. A repeat in the same container returns the existing document with `"duplicate": true` and `"note": "Already saved under this source_id."`. With `wait`, it waits on that document.
 - Edits, resolving review flags, deletes and people merges aren't MCP tools. Use the [REST API](/docs/api/memories) or the dashboard.

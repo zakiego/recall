@@ -3,6 +3,8 @@ title: Ask
 description: A short answer written only from stored facts, with citations mapped to real ids.
 ---
 
+Ask sends a question to the LLM with the container's best matching facts and returns a short answer that cites them.
+
 ## POST /v1/ask
 
 Answers a question from the container's top 12 facts (plus 6 document chunks with `include_chunks`). It's one LLM call, run as an `ask` job that goes ahead of background work. The request waits up to 90 s. See [Ask](/docs/ask) for how answers are grounded.

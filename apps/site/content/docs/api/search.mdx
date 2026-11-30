@@ -3,6 +3,8 @@ title: Search
 description: Hybrid keyword and vector search over current facts and document chunks. No LLM call.
 ---
 
+Search finds current facts, and optionally document chunks, by keyword and meaning in one call, without an LLM.
+
 ## POST /v1/search
 
 Searches one container with SQLite FTS5 and sqlite-vec, merged with reciprocal rank fusion. Only current facts are searched. See [hybrid search](/docs/how-it-works#hybrid-search) for how ranking works.
