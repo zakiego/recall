@@ -17,7 +17,7 @@ gzip -t recall-$(date +%F).db.gz
 One cron line on the Docker host does it. Replace the folder with your compose project's:
 
 ```bash
-15 3 * * * cd /path/to/recall && docker compose exec -T app recall backup - > backups/recall-$(date +\%F).db.gz
+15 3 * * * cd /path/to/recall && mkdir -p backups && docker compose exec -T app recall backup - > backups/recall-$(date +\%F).db.gz
 ```
 
 Copy the files somewhere off the machine, and delete old ones on your own schedule. The model cache isn't in the snapshot, because the app downloads it again.
