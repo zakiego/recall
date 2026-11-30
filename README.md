@@ -14,7 +14,7 @@ I built it so Claude Code, claude.ai and my own apps share one memory about me a
 ## Features
 
 - Facts that stay current. When new content contradicts an old fact, Recall writes a new version and closes the old one. History is kept. When it can't tell which one is right, it flags both for review.
-- Fast local search. SQLite FTS5 and sqlite-vec, merged with reciprocal rank fusion. No LLM call on the search path, single-digit milliseconds once the embedding model is warm.
+- Fast local search. SQLite FTS5 and sqlite-vec, merged with reciprocal rank fusion. No LLM call on the search path.
 - Ask with citations. One LLM call over the top facts, answered only from them, with every claim linked to a fact.
 - MCP server. Streamable HTTP at `/mcp` with an API key, or OAuth 2.1 (PKCE, dynamic client registration) so it works as a claude.ai custom connector.
 - People. Extraction links facts to the people they mention and matches them by email, handle, name or alias. The dashboard can merge duplicates.
@@ -94,7 +94,7 @@ All configuration is environment variables. `env.example` lists every one with a
 | `RECALL_DEFAULT_CONTAINER` | no | Container used when a request names none. Default `default` |
 | `DATA_DIR` | no | Where `recall.db` and `models/` live. `/data` in the image |
 | `PASSKEY_RP_ID` | no | Passkey relying party id. Defaults to the hostname of `RECALL_URL` |
-| `RECALL_EMBED`, `RECALL_EMBED_IDLE_MS` | no | `child` (default) or `inline` embedder, and how long the child waits idle before exiting |
+| `RECALL_EMBED`, `RECALL_EMBED_IDLE_MS` | no | `child` in the Docker image, `inline` in a dev checkout, and how long the child waits idle before exiting |
 | `RECALL_JOBS` | no | `off` stops the job loop |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CONNECTOR_SECRET` | no | Gmail connector. Redirect URI `RECALL_URL/app/connectors/google/callback` |
 | `RESEND_API_KEY`, `RECALL_EMAIL_FROM` | no | Reminder emails through Resend |

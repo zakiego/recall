@@ -93,7 +93,7 @@ The first sync only reaches back 30 days, for documents with a `date` and for ev
 </Step>
 <Step>
 
-**Add it in Recall.** Owners and admins open Connectors, pick the container in the header, and press Add a feed. Give it a name, an id (lowercase letters, digits and dashes, used in every `source_id`, so it can't change), the app's address and the key. Documents go into the container that was picked when you saved.
+**Add it in Recall.** Owners and admins open Connectors, pick the container in the header, and press Add a feed. Give it a name (up to 60 characters), an id (1 to 40 lowercase letters, digits and dashes, not starting with a dash, used in every `source_id`, so it can't change), the app's address and the key. Documents go into the container that was picked when you saved.
 
 </Step>
 <Step>
@@ -118,6 +118,9 @@ Any answer other than 2xx is a failed sync. The card shows the error (the HTTP s
 | The app refused the API key (401 or 403) | Create a new key in the app and paste it |
 | The app rejected the cursor (400) | Change the address and change it back to start the feed over. `source_id` keeps it from adding duplicates |
 | The app answered HTTP 5xx, or didn't answer | Nothing. The next run retries |
+| `the feed didn't answer within 20 s` | The app took longer than 20 s for one page. The next run retries. Make the app answer faster or return smaller pages |
+| `the feed didn't return JSON` | The address doesn't point at the changes endpoint, or something in front of it answers with HTML. Check the address |
+| `the feed's response doesn't match the changes contract` | The answer is JSON but lacks `items`, `hasMore` or a string `nextCursor`. Fix the app to follow [the endpoint](#the-endpoint) |
 | The stored API key can't be read | `CONNECTOR_SECRET` changed. Paste the key again |
 
 Keys, tokens and card numbers in any document are masked before anything is stored or sent to the model, like any other source.

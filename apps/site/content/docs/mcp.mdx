@@ -23,6 +23,7 @@ Any MCP client that speaks Streamable HTTP works the same way: point it at `http
 
 - Streamable HTTP at `/mcp`. `GET`, `POST` and `DELETE` are accepted.
 - Stateless: every request gets a fresh server, there's no session id, and responses are plain JSON rather than an event stream.
+- Request bodies over 4 MB get `413`.
 - Auth: `Authorization: Bearer rcl_...` (or `X-API-Key`), or an OAuth access token (`rco_...`). Without either the server answers `401` with a `WWW-Authenticate` header that points OAuth clients at the protected resource metadata, and a JSON-RPC error:
 
 ```http
@@ -58,7 +59,7 @@ Its version is an FNV-1a hash of the text, as 8 hex characters. The same version
 
 ## Tools
 
-Every tool except `get_playbook` takes an optional `container` (1 to 128 characters). Without it, the server's default container is used. Results come back as one text block holding JSON, except `get_playbook`, which returns markdown.
+Every tool except `get_playbook` and `retry_document` takes an optional `container` (1 to 128 characters). Without it, the server's default container is used. Results come back as one text block holding JSON, except `get_playbook`, which returns markdown.
 
 ### get_playbook
 

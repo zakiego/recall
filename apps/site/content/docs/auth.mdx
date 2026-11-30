@@ -3,14 +3,14 @@ title: Auth
 description: Users, passkeys, invites, roles, API keys, sessions and the protections around them.
 ---
 
-Recall has two ways in. People sign in to the dashboard at `/app` with a username and password or a passkey. Agents call `/v1` and `/mcp` with an API key. Sign-in runs at `/api/auth/*`. It started on Better Auth; the Go server keeps its tables, password hashes and passkeys, so accounts carried over unchanged.
+Recall has two ways in. People sign in to the dashboard at `/app` with a username and password or a passkey. Agents call `/v1` and `/mcp` with an API key. Sign-in runs at `/api/auth/*`.
 
 ## Users
 
-- A user signs in with a **username and password**. There's no email login and Recall sends no email.
+- A user signs in with a **username and password**. There's no email login. Recall sends no account email: no verification and no password reset.
 - Usernames are 3 to 32 characters: letters, numbers, dots and `_`. They're matched without regard to case, and the casing you typed is kept for display. A username never changes once created.
-- Passwords are 12 to 256 characters. New passwords are hashed with scrypt (Better Auth's format). The older `pbkdf2$sha256$...` format from `ADMIN_PASSWORD_HASH` still verifies.
-- Every user has an email in the database (Better Auth required one), so each one gets a placeholder `<username>@users.recall.invalid`. The `.invalid` domain is reserved and can never receive mail. The UI never shows it.
+- Passwords are 12 to 256 characters. New passwords are hashed with scrypt. The older `pbkdf2$sha256$...` format from `ADMIN_PASSWORD_HASH` still verifies.
+- Every user has an email in the database, so each one gets a placeholder `<username>@users.recall.invalid`. The `.invalid` domain is reserved and can never receive mail. The UI never shows it.
 - Users are created three ways only: by the [admin CLI](/docs/self-hosting#admin-cli), by the first-boot bootstrap from `ADMIN_PASSWORD_HASH`, or by accepting an invite.
 - A signed-in user changes their password and manages passkeys under **Account** in the sidebar (`/app/settings/account`).
 
@@ -94,7 +94,7 @@ Each membership has one role per workspace.
 
 - Recall refuses every write to `/api/auth` whose `Origin` isn't `RECALL_URL`'s origin, or whose `Sec-Fetch-Site` is `cross-site`, including sign-in (so there's no login CSRF). Those get `403` with `INVALID_ORIGIN`.
 - Dashboard calls that change anything refuse `Sec-Fetch-Site: cross-site` and a mismatched `Origin`.
-- The organization endpoints Better Auth had aren't reachable (`404`). Workspace, role and invite changes go through Recall's own rules instead.
+- There are no organization endpoints. Workspace, role and invite changes go through Recall's own rules.
 
 ## Rate limits
 

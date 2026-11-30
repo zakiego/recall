@@ -6,7 +6,7 @@ description: The pipeline end to end, from a POST to stored facts, search, profi
 Every piece of content goes through the same path: it's stored as a document, turned into chunks and vectors, read by an LLM that writes facts, and then indexed for search. All LLM work runs in a background job loop, one background job at a time, plus one slot only an ask can take.
 
 <PipelineDiagram>
-Content comes in three ways: POST /v1/memories, the add_memory MCP tool, or the dashboard's Add page. Each one stores a documents row with status queued and queues an ingest job. The job loop runs one background job at a time, plus one slot only an ask can take. Ingest resolves the text (as is, a chat, a URL through Readability, or a PDF through unpdf), masks secrets and card numbers, chunks it into about 800 words with 100 words of overlap, embeds the chunks with multilingual-e5-small, and writes chunks, chunks_fts and chunks_vec. Extract reads windows of up to 3,000 words (at most 10), each with the 20 most related current memories, makes one LLM call per window through the gateway, and adds, updates, invalidates or flags conflicts, after the sensitive-data guard and dedupe. Then the document is done. When facts changed, a profile job rebuilds the container's static and dynamic summary. Everything lands in SQLite. Search reads it with FTS5 (bm25) and sqlite-vec (cosine), merged with reciprocal rank fusion, with no LLM call. Ask queues an ask job in the same loop, searches the top 12 facts (plus 6 chunks if asked), makes one LLM call and returns citations.
+Content comes in three ways: POST /v1/memories, the add_memory MCP tool, or the dashboard's Add page. Each one stores a documents row with status queued and queues an ingest job. The job loop runs one background job at a time, plus one slot only an ask can take. Ingest resolves the text (as is, a chat, a URL through a Readability-style article extractor, or PDF text, page by page), masks secrets and card numbers, chunks it into about 800 words with 100 words of overlap, embeds the chunks with multilingual-e5-small, and writes chunks, chunks_fts and chunks_vec. Extract reads windows of up to 3,000 words (at most 10), each with the 20 most related current memories, makes one LLM call per window through the gateway, and adds, updates, invalidates or flags conflicts, after the sensitive-data guard and dedupe. Then the document is done. When facts changed, a profile job rebuilds the container's static and dynamic summary. Everything lands in SQLite. Search reads it with FTS5 (bm25) and sqlite-vec (cosine), merged with reciprocal rank fusion, with no LLM call. Ask queues an ask job in the same loop, searches the top 12 facts (plus 6 chunks if asked), makes one LLM call and returns citations.
 </PipelineDiagram>
 
 ## Ingest
@@ -19,8 +19,8 @@ Each request sends exactly one of these:
 |---|---|
 | `content` | Used as is. Up to 1,000,000 characters. |
 | `messages` | A chat: up to 2,000 messages of `role` and `content`, joined as `role: content` blocks. |
-| `url` | Fetched (http or https only, redirects followed, 30 s timeout, 15 MB cap). HTML goes through Mozilla Readability on linkedom, with a plain-text fallback that drops scripts, nav, header and footer. PDFs go through unpdf. Plain text, JSON, XML, CSV, YAML and Markdown are used as is. Other content types fail. |
-| multipart `file` | Up to 20 MB. PDF through unpdf, HTML through Readability, and text-like files (`text/*`, JSON, XML, YAML, Markdown, CSV, or a `.txt`, `.md`, `.csv`, `.json`, `.yaml`, `.log`, `.html` name) as is. Anything else fails with `unsupported file type`. |
+| `url` | Fetched (http or https only, up to 5 redirects, 30 s timeout, 15 MB cap). Loopback, private network and cloud metadata addresses are refused at every hop. HTML goes through a Readability-style article extractor, with a plain-text fallback that drops scripts, nav, header and footer. PDFs are read as text, page by page. Plain text, JSON, XML, CSV, YAML and Markdown are used as is. Other content types fail. |
+| multipart `file` | Up to 20 MB. PDF text, page by page, HTML through the article extractor, and text-like files (`text/*`, JSON, XML, YAML, Markdown, CSV, or a `.txt`, `.md`, `.csv`, `.json`, `.yaml`, `.log`, `.html` name) as is. Anything else fails with `unsupported file type`. PDF text is rebuilt from glyph positions, so columns and tables can come out in a different order. |
 
 The resolved text is cut to 2,000,000 characters. Before it's stored, chunked or sent anywhere, API keys, tokens, private keys and card numbers in it are replaced with placeholders like `[redacted:secret]` (see [the sensitive-data guard](#the-sensitive-data-guard)). The upload itself is deleted once its text is in the database.
 
@@ -34,10 +34,10 @@ The chunker counts words, not model tokens. That's close enough for English and 
 
 ## Embeddings
 
-- Model: `Xenova/multilingual-e5-small`, quantized to `q8`, run with ONNX Runtime in a child process of the server that stops after a few idle minutes (`RECALL_EMBED_IDLE_MS`: 5 in the shipped `compose.yaml`, 10 without it).
+- Model: `Xenova/multilingual-e5-small`, quantized to `q8`, run with ONNX Runtime in a child process of the server (in a dev checkout it runs inside the server process unless `RECALL_EMBED=child`) that stops after a few idle minutes (`RECALL_EMBED_IDLE_MS`: 5 in the shipped `compose.yaml`, 10 without it).
 - 384 dimensions, mean pooling, L2-normalized.
 - e5 needs a prefix: stored text is embedded as `passage: ...` and search queries as `query: ...`.
-- Batches of 16. The model downloads on first use (about 120 MB) and is cached in the data volume under `models/`. The server warms it up at boot with one real inference so the first search isn't slow.
+- Batches of 4. The model downloads on first use (about 120 MB) and is cached in the data volume under `models/`. The server warms it up at boot with one real inference so the first search isn't slow.
 - e5 truncates input at 512 tokens, so the tail of a long chunk doesn't reach its vector. Full-text search still sees the whole chunk.
 
 Chunks are written to `chunks`, `chunks_fts` (FTS5, `porter unicode61 remove_diacritics 2` tokenizer) and `chunks_vec` (sqlite-vec, cosine distance). Then an `extract` job is queued.
@@ -103,7 +103,7 @@ Two kinds of dedupe exist.
 
 ## The sensitive-data guard
 
-Two layers, both in `sensitive.ts`. The rules are conservative on purpose: ordinary emails, contact phone numbers, dates, money amounts and company registration numbers pass untouched.
+Two layers, both in `apps/server/internal/sensitive`. The rules are conservative on purpose: ordinary emails, contact phone numbers, dates, money amounts and company registration numbers pass untouched.
 
 **Masked in raw text** (document content, titles, chat messages, chunks), before anything is indexed or sent to the model:
 
@@ -141,7 +141,7 @@ Each container has a profile: two short summaries.
 - `static`: built only from static facts, 1 to 5 sentences.
 - `dynamic`: built only from dynamic facts, 1 to 5 sentences.
 
-A `profile` job rebuilds it from up to 200 current facts. It's queued when an extraction adds, updates, invalidates or flags anything, and after a manual edit or a delete. Only one pending rebuild per container is kept. A container with no current facts gets empty summaries without an LLM call.
+A `profile` job rebuilds it from up to 80 static and 120 dynamic facts. It's queued when an extraction adds, updates, invalidates or flags anything, and after a manual edit or a delete. Only one pending rebuild per container is kept. A container with no current facts gets empty summaries without an LLM call.
 
 `GET /v1/profile` returns the stored summaries plus the 25 newest current static facts and the 25 newest dynamic ones. It never calls the LLM. Pass `q` to also get the top 10 matching memories.
 
