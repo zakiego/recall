@@ -1,0 +1,44 @@
+---
+title: Admin CLI
+description: Create users and keys, take backups and run backfills from the server's command line.
+---
+
+The image's entrypoint is the admin CLI, `recall` (the server is `recall serve`). It opens the same database (running migrations like the app does) and prints only its result to stdout, so `--quiet` and `--json` output can be piped. Run it from the compose project directory. `recall --help` prints the usage.
+
+```bash
+# Users
+docker compose exec app recall create-user alice                                  # new workspace "alice", alice owns it
+docker compose exec app recall create-user bob --workspace alice --role member    # join an existing workspace
+docker compose exec app recall create-user carol --workspace team --new-workspace # create workspace "team"
+docker compose exec app recall list-users [--workspace <slug>]
+
+# API keys
+docker compose exec app recall create-key <name> [--workspace <slug>]
+docker compose exec -T app recall create-key <name> --workspace alice --quiet > key.txt
+docker compose exec app recall list-keys [--workspace <slug>]
+docker compose exec app recall revoke-key <id>
+
+# Backups
+docker compose exec -T app recall backup /data/backups/manual.db.gz
+docker compose exec -T app recall prune-backups /data/backups manual 3   # keep the newest 3 whose names start with "manual"
+
+# Other
+docker compose exec app recall hash-password          # pbkdf2 hash for ADMIN_PASSWORD_HASH
+docker compose exec app recall backfill-dates [--workspace <slug>] [--container <name>]  # one-off: date older facts
+
+# People
+docker compose exec app recall backfill-people [--workspace <slug>] [--container <name>] [--now]
+docker compose exec app recall suggest-people-merges [--workspace <slug>] [--container <name>]  # read-only
+```
+
+- `--json` works on every command except `backup -` and `prune-backups`. `create-key --json` prints `{"id","name","prefix","workspace","key"}`.
+- `create-user` asks for the password (or reads it from stdin). A password is 12 or more characters. It checks the workspace before asking: `--workspace <slug>` fails when no such workspace exists unless `--new-workspace` is passed, so a typo can't create a stray workspace. A new workspace needs `--role owner`, which is the default.
+- Before the first boot, hash a password with `docker compose run --rm app hash-password`. The image's entrypoint is `recall`, so the command name is all you pass.
+- `--workspace` can be left out of `create-key` and `list-keys` while there's only one workspace.
+- `revoke-key` works on any key, whatever its workspace.
+- `backfill-people` links facts saved before [people](/docs/people) existed. By default it queues one job per container for the app's job loop; `--now` runs it in the CLI process instead (it needs `GATEWAY_URL` and `GATEWAY_KEY`, which the container has). Facts already checked are skipped, so it's safe to run again.
+- `suggest-people-merges` lists people who are likely the same person: a shared email or handle, or look-alike names the embedding agrees on. It only reads. Merge the pairs you agree with on the [People](/docs/people#possible-duplicates) page.
+- `-T` turns off the TTY so redirected output holds only the result.
+- `backfill-dates` queues jobs and returns. The running server's job loop sends the facts to the gateway in batches. See [dating older facts](/docs/dates-and-reminders#dating-older-facts).
+
+In a dev checkout, run `DATA_DIR=../app/data bin/recall <command>` from `apps/server`. The CLI and the server have to point at the same `DATA_DIR`. Without it the CLI makes a new `./data/recall.db` and reports success.

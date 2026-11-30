@@ -3,39 +3,29 @@ import {
   BrainCircuit,
   Braces,
   Building,
-  Cable,
-  CircleCheck,
   Code,
   Container,
   Database,
-  DatabaseBackup,
-  Download,
   FileInput,
   FileText,
-  GitBranch,
   Globe,
   HardDrive,
   Inbox,
   KeyRound,
   LayoutDashboard,
+  Link2,
   Lightbulb,
   ListChecks,
   MessageCircleQuestionMark,
-  PanelsTopLeft,
   Plug,
   Repeat,
-  RotateCcw,
   Route,
   Rows3,
   Search,
   Server,
-  SquareTerminal,
-  Tag,
   TextQuote,
-  Trash,
   UserRound,
   Users,
-  Webhook,
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { Arrow, Diagram, Fork, Group, Join, Node } from "./primitives"
@@ -59,13 +49,9 @@ const ROW_NODE = "@2xl:max-w-none @2xl:flex-1 @2xl:items-start"
 export function ArchitectureDiagram({ children }: Props) {
   return (
     <Diagram description={children}>
-      <Node icon={Globe} title="Request" detail="recall.zakiego.com/*" />
+      <Node icon={Globe} title="Agents and browsers" detail="REST, MCP, the dashboard" />
       <Arrow />
-      <Node icon={Route} title="Cloudflare Worker" detail="apps/edge" />
-      <Fork labels={["app paths", "everything else"]}>
-        <Node stack icon={Cable} title="Cloudflare tunnel" />
-        <Node stack icon={PanelsTopLeft} title="Cloudflare Pages" detail="apps/site" />
-      </Fork>
+      <Node icon={Route} title="Your proxy or tunnel" detail="TLS, optional on one machine" />
       <div className="flex flex-col @2xl:flex-row">
         <div className="flex min-w-0 flex-col @2xl:w-[calc((100%-0.75rem)/2)] @2xl:shrink-0">
           <Arrow />
@@ -75,7 +61,7 @@ export function ArchitectureDiagram({ children }: Props) {
             <Node icon={HardDrive} title="Data volume" detail="/data, recall.db" />
           </Group>
         </div>
-        <Arrow responsive grow label={mono("POST /v1/chat")} />
+        <Arrow responsive grow label={mono("POST /v1/chat/completions")} />
         <Node icon={BrainCircuit} title="LLM gateway" detail="extract, profile, ask" className="@2xl:mx-0 @2xl:w-44 @2xl:self-center" />
       </div>
     </Diagram>
@@ -161,29 +147,26 @@ export function AskDiagram({ children }: Props) {
   )
 }
 
-export function DeployDiagram({ children }: Props) {
+export function PeopleDiagram({ children }: Props) {
   return (
     <Diagram description={children}>
-      <Node icon={GitBranch} title="Push to main" />
+      <Node icon={FileText} title="Document" />
       <Arrow />
-      <Node icon={Webhook} title="GitHub webhook" detail="on your server" />
-      <Arrow />
-      <Group icon={SquareTerminal} label="Deploy script">
-        <Node icon={Download} title="Pull" detail="git pull --ff-only" />
-        <Arrow />
-        <Node icon={DatabaseBackup} title="Snapshot" detail="scripts/pre-deploy.sh" />
-        <Arrow />
-        <Node icon={Tag} title="Tag the running image" detail=":prev" />
-        <Arrow />
-        <Node icon={Container} title="Build and start" detail="docker compose up --build --wait" />
-        <Fork join labels={["healthy", "fails"]}>
-          {[
-            <Node key="live" stack icon={CircleCheck} title="New image runs" />,
-            <Node key="back" stack icon={RotateCcw} title="Roll back" detail=":prev starts again" />,
-          ]}
-        </Fork>
-        <Node icon={Trash} title="Prune old images" />
-      </Group>
+      <Node icon={BrainCircuit} title="Extract call" detail="one LLM call" />
+      <Fork>
+        {[
+          <div key="facts">
+            <Node stack icon={ListChecks} title="Facts" detail="add, update, conflict" />
+          </div>,
+          <div key="people" className="flex flex-col">
+            <Node stack icon={Users} title="People block" detail="name, role, email, handle, which facts" />
+            <Arrow />
+            <Node stack icon={Search} title="Match or create" detail="a person in the container" />
+            <Arrow />
+            <Node stack icon={Link2} title="Link" detail="person to those facts" />
+          </div>,
+        ]}
+      </Fork>
     </Diagram>
   )
 }

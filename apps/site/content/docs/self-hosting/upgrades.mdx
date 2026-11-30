@@ -1,0 +1,32 @@
+---
+title: Upgrades
+description: Move to a newer build safely, and what to do when it fails.
+---
+
+There are no releases yet (the version is `0.0.0`), so an upgrade follows `main`. Migrations run at boot and only go forward, so take a snapshot first and keep the old image.
+
+From the compose project directory:
+
+```bash
+git pull --ff-only
+docker compose exec -T app recall backup /data/backups/pre-upgrade-$(date -u +%Y%m%dT%H%M%SZ).db.gz
+docker tag recall:latest recall:prev
+docker compose up -d --build --wait
+```
+
+`--wait` blocks until `/health` is healthy.
+
+## Roll back
+
+```bash
+docker tag recall:prev recall:latest
+docker compose up -d --no-build --wait
+```
+
+### Why a rollback after a migration is unsafe
+
+If a new image migrates the database and then fails, and you roll back to the previous image, that image now runs against a database it doesn't fully know. It may not read or write the new schema correctly.
+
+`/health` catches this. The app compares the migrations recorded in the database with the ones it ships. When the database has migrations the build doesn't know, `/health` returns `503` with `"error": "db_newer_than_app"` and the unknown migration names (see [`GET /health`](/docs/api/health)). The rolled-back container then shows as unhealthy instead of looking fine.
+
+To get out of it, upgrade to the newer build again (after fixing what failed), or restore the snapshot you took before the upgrade (see [Backups and restore](/docs/self-hosting/backups#restore)).

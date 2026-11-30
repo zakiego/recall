@@ -1,13 +1,17 @@
 ---
 title: REST API
-description: Base URL, authentication, errors, pagination and the list of /v1 routes.
+description: "How to call the /v1 routes: the address, the key, errors and paging."
 ---
+
+Every `/v1` route takes JSON, answers JSON and needs an API key. This page covers what they share, then lists them.
 
 ## Base URL
 
 ```text
-https://recall.zakiego.com
+http://localhost:4800
 ```
+
+That's the default Compose address. In general it's your instance's origin, the value of `RECALL_URL`.
 
 The API lives at `/v1/*`. The MCP server is at `/mcp` and the health check at `/health`, both at the root too.
 
@@ -16,11 +20,11 @@ The API lives at `/v1/*`. The MCP server is at `/mcp` and the health check at `/
 Every `/v1` route needs an API key in the `Authorization` header:
 
 ```bash
-curl https://recall.zakiego.com/v1/containers \
+curl http://localhost:4800/v1/containers \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 
-- Keys start with `rcl_`. Create them in the dashboard under Settings, API keys (owners and admins), or with the admin CLI. A key is shown once.
+- Keys start with `rcl_`. Create them in the dashboard under **API keys** in the sidebar (`/app/settings/keys`, owners and admins), or with the admin CLI. A key is shown once.
 - A key belongs to one workspace. Every request made with it reads and writes only that workspace. The body never picks the workspace.
 - An `X-API-Key: rcl_...` header works too when there's no `Authorization` header.
 - A missing, unknown or revoked key gets `401`.
@@ -32,8 +36,8 @@ See [Auth](/docs/auth#api-keys) for how keys are created, stored and revoked.
 - Request bodies are JSON (`Content-Type: application/json`), except file uploads, which are `multipart/form-data`.
 - Responses are JSON with `Cache-Control: no-store`.
 - Timestamps (`createdAt`, `validFrom`, `validTo`, `updatedAt`, `lastActivity`) are Unix milliseconds.
-- Ids are prefixed: `mem_` for memories, `doc_` for documents, `chk_` for chunks.
-- `container` is optional everywhere. Leave it out (or send an empty string) to use the server's default container. It's 1 to 128 characters after trimming.
+- Ids are prefixed: `mem_` for memories, `doc_` for documents, `chk_` for chunks, `per_` for people.
+- `container` is optional everywhere. Leave it out to use the server's default container. It's 1 to 128 characters after trimming, so an empty string is a `400`.
 
 ## Errors
 
@@ -53,21 +57,26 @@ Errors share one shape:
 | 400 | `invalid_json` | The body isn't JSON. |
 | 400 | `invalid_request` | A field fails validation. `message` lists what's wrong. |
 | 401 | `unauthorized` | Missing or invalid API key. |
-| 404 | `not_found` | No such memory or document in this workspace. |
+| 404 | `not_found` | No such memory, document or person in this workspace. |
 | 409 | `not_current` | You tried to edit or resolve a memory that was superseded or deleted. |
-| 413 | `too_large` | The uploaded file is over 20 MB. |
-| 500 | `internal` | Anything unexpected. `message` has the error text. |
+| 413 | `too_large` | A JSON body over 10 MB, a multipart body over 21 MB, or an uploaded file over 20 MB. |
+| 429 | `rate_limited` | Ask only: more than 60 asks in 10 minutes on one key. `Retry-After` says how many seconds to wait. |
+| 500 | `internal` | Anything unexpected. `message` is always `internal error`, and the details go to the server log. |
 | 502 | `gateway_error`, `bad_answer`, `gateway_unreachable` | Ask only: the LLM gateway failed, its reply couldn't be read, or it couldn't be reached. |
 | 503 | `jobs_disabled` | Ask only: the job loop is turned off on this server. |
 | 504 | `timeout` | Ask only: no answer within 90 s. |
 
+A path or method that doesn't exist answers `404` with the plain text `404 page not found`, not this shape.
+
 ## Pagination
 
-Only `GET /v1/memories` pages. It returns `nextCursor`. Pass it back as `?cursor=` to get the next page. `nextCursor` is `null` on the last page. The cursor is opaque. Pages are ordered newest first.
+Two routes page. `GET /v1/memories` returns `nextCursor`. Pass it back as `?cursor=` to get the next page. `nextCursor` is `null` on the last page. The cursor is opaque. Pages are ordered newest first.
+
+`GET /v1/people` returns `nextOffset`. Pass it back as `?offset=` for the next page. It's `null` on the last page.
 
 ## Rate limits
 
-There are no rate limits on `/v1` or `/mcp`. The sign-in and invite endpoints have their own limits, listed in [Auth](/docs/auth#rate-limits).
+Only Ask is limited: 60 asks per API key per 10 minutes, counting REST and MCP together. Past that it answers `429` with a `Retry-After` header. The sign-in and invite endpoints have their own limits, listed in [Auth](/docs/auth#rate-limits).
 
 ## Routes
 
@@ -80,8 +89,12 @@ There are no rate limits on `/v1` or `/mcp`. The sign-in and invite endpoints ha
 | `DELETE` | [`/v1/memories/:id`](/docs/api/memories#delete-v1memoriesid) | Soft-delete a fact |
 | `POST` | [`/v1/search`](/docs/api/search) | Hybrid search over facts and chunks |
 | `GET` | [`/v1/profile`](/docs/api/profile) | The container's summary and top facts |
+| `GET` | [`/v1/people`](/docs/api/people#get-v1people) | People in the container |
+| `GET` | [`/v1/people/:id`](/docs/api/people#get-v1peopleid) | One person and their facts |
+| `GET` | [`/v1/upcoming`](/docs/api/upcoming) | Facts with an event or due date coming up |
 | `POST` | [`/v1/ask`](/docs/api/ask) | A cited answer from stored facts |
 | `GET` | [`/v1/documents/:id`](/docs/api/documents#get-v1documentsid) | A document's processing status |
 | `DELETE` | [`/v1/documents/:id`](/docs/api/documents#delete-v1documentsid) | Delete a document and its chunks |
 | `GET` | [`/v1/containers`](/docs/api/containers) | Containers in this workspace |
+| `POST` | [`/v1/connectors/gmail/import`](/docs/gmail#api) | Import one Gmail message |
 | `GET` | [`/health`](/docs/api/health) | Health check, no auth |

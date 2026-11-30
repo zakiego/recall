@@ -3,6 +3,8 @@ title: Search
 description: Hybrid keyword and vector search over current facts and document chunks. No LLM call.
 ---
 
+Search finds current facts, and optionally document chunks, by keyword and meaning in one call, without an LLM.
+
 ## POST /v1/search
 
 Searches one container with SQLite FTS5 and sqlite-vec, merged with reciprocal rank fusion. Only current facts are searched. See [hybrid search](/docs/how-it-works#hybrid-search) for how ranking works.
@@ -15,7 +17,7 @@ Searches one container with SQLite FTS5 and sqlite-vec, merged with reciprocal r
 | `include` | array of `"memories"`, `"chunks"` | no | `["memories"]` | An empty array means `["memories"]` |
 
 ```bash
-curl -X POST https://recall.zakiego.com/v1/search \
+curl -X POST http://localhost:4800/v1/search \
   -H "Authorization: Bearer $RECALL_KEY" \
   -H "Content-Type: application/json" \
   -d '{"container":"alice","q":"sepatu lari","limit":5,"include":["memories","chunks"]}'
@@ -34,6 +36,10 @@ curl -X POST https://recall.zakiego.com/v1/search \
       "keywords": "shoes sneakers running footwear sepatu lari merek brand puma",
       "sourceDocumentId": "doc_...",
       "createdAt": 1762675200000,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null,
       "score": 0.03279,
       "ftsRank": 1,
       "vecRank": 1,
@@ -44,9 +50,9 @@ curl -X POST https://recall.zakiego.com/v1/search \
       "type": "chunk",
       "id": "chk_...",
       "text": "I switched to Puma running shoes.",
+      "idx": 0,
       "documentId": "doc_...",
       "documentTitle": "I switched to Puma running shoes.",
-      "idx": 0,
       "score": 0.01639,
       "vecRank": 1,
       "similarity": 0.84

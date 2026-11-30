@@ -1,0 +1,112 @@
+---
+title: Dashboard tour
+description: What each page of the dashboard shows and what you can do there.
+---
+
+The dashboard is at `/app` on your instance, for example `http://localhost:4800/app`. The header has a **Container** switcher, and every page under Recall shows the container picked there. The address carries it as `?c=<name>`, so a link opens the same container for whoever follows it.
+
+The screenshots on this page come from a demo instance with made-up data.
+
+## Recall
+
+### Memories
+
+The facts stored in the container, under a profile summary built from them. **Filter facts and keywords…** narrows the list, and the **Dynamic**, **Static** and **Needs review** chips filter by kind. **Add content** opens the Add page.
+
+![The Memories page: a profile summary and a list of facts](/docs/screenshots/memories-light.webp)
+![The Memories page: a profile summary and a list of facts](/docs/screenshots/memories-dark.webp)
+
+When new content replaces a fact, the old one is kept as an earlier version. **Show history** on a row lists every version and the source each came from. A fact flagged **Needs review** disagrees with another one, and **Keep this one** or **Both are right** settles it. [How it works](/docs/how-it-works) explains versions and review flags.
+
+![A fact expanded to show its two versions, Adidas then Puma](/docs/screenshots/memory-history-light.webp)
+![A fact expanded to show its two versions, Adidas then Puma](/docs/screenshots/memory-history-dark.webp)
+
+### People
+
+Everyone named in the container's facts, with their role and newest fact. Sort by **Last mentioned** or **A to Z**, or search by name, role, company or email.
+
+![The People page listing two people with their newest fact](/docs/screenshots/people-light.webp)
+![The People page listing two people with their newest fact](/docs/screenshots/people-dark.webp)
+
+A person's page shows the facts that mention them, their aliases and contact details. **Ask about them** opens Ask with "What do I know about" and their name, and the menu next to it has **Merge a duplicate**. [People](/docs/people) explains how names are matched.
+
+![A person's page with one fact, aliases and contact details](/docs/screenshots/person-light.webp)
+![A person's page with one fact, aliases and contact details](/docs/screenshots/person-dark.webp)
+
+### Upcoming
+
+Facts with a due date, grouped by how soon they're due. The **Next 7 days**, **Next 30 days**, **Next 3 months** and **Next year** cards pick the range, and **All containers** shows every container at once. Until the server has email set up, a banner says reminder emails won't go out. [Dates and reminders](/docs/dates-and-reminders) has the rules.
+
+![The Upcoming page with facts due in the next 30 days](/docs/screenshots/upcoming-light.webp)
+![The Upcoming page with facts due in the next 30 days](/docs/screenshots/upcoming-dark.webp)
+
+### Search
+
+Hybrid search over the container's facts, with the score, keyword rank (`kw`) and similarity (`sim`) of each hit. **Include document text** also searches the stored documents. No model call is made. [Search](/docs/api/search) is the same search over REST.
+
+![Search results for "running shoes" with scores per hit](/docs/screenshots/search-light.webp)
+![Search results for "running shoes" with scores per hit](/docs/screenshots/search-dark.webp)
+
+### Ask
+
+A question answered only from the container's facts, with each claim linked to a source. Press Enter or **Ask** to send it, and **Copy answer** copies the reply. [Ask](/docs/ask) covers the limits and how answers are cited.
+
+![An answer to "What running shoes do I wear?" with one cited source](/docs/screenshots/ask-light.webp)
+![An answer to "What running shoes do I wear?" with one cited source](/docs/screenshots/ask-dark.webp)
+
+### Graph
+
+Sources and the facts taken from each, drawn as a graph. Drag to pan, scroll to zoom, and use **Fit** or **Center** to get back to the whole picture. **Legend** says what each shape means.
+
+![The Graph page with five sources and their facts](/docs/screenshots/graph-light.webp)
+![The Graph page with five sources and their facts](/docs/screenshots/graph-dark.webp)
+
+### Add
+
+Paste text, give a URL or upload a file, then **Remember this** to send it for extraction. **Recent sources** lists what was added and what each one changed. [How it works](/docs/how-it-works) follows a document from here to facts.
+
+![The Add page with the text form and five recent sources](/docs/screenshots/add-light.webp)
+![The Add page with the text form and five recent sources](/docs/screenshots/add-dark.webp)
+
+### Connectors
+
+Imports from outside Recall: messages from Gmail, and feeds from other apps that Recall pulls every hour. [Gmail](/docs/gmail) and [Feeds](/docs/feeds) have the setup.
+
+## Connect
+
+### Connect
+
+Setup for each kind of client, with the server's own address filled in. Pick where the agent runs, then copy the command or config. **Create API key** fills the key into every snippet. [Connect an agent](/docs/connect) has the same steps.
+
+![The Connect page with the Claude Code command](/docs/screenshots/connect-light.webp)
+![The Connect page with the Claude Code command](/docs/screenshots/connect-dark.webp)
+
+### Agent instructions
+
+A setup prompt to paste into an agent so it uses Recall well. [Agent instructions](/docs/connect#agent-instructions) shows the text.
+
+### API keys
+
+The workspace's keys, with when each was created and last used. **New key** makes one, and the full key is shown only then. [API keys](/docs/auth#api-keys) explains what a key can reach.
+
+![The API keys page with one key](/docs/screenshots/keys-light.webp)
+![The API keys page with one key](/docs/screenshots/keys-dark.webp)
+
+## Workspace
+
+### Members
+
+Everyone in the workspace and their role. **Invite** makes an invite link. Owners and admins can change roles from the list, and only an owner can change another owner. [Auth](/docs/auth) covers roles and invites.
+
+![The Members page with an owner and a member](/docs/screenshots/members-light.webp)
+![The Members page with an owner and a member](/docs/screenshots/members-dark.webp)
+
+## You
+
+### Account
+
+Your password and passkeys. [Passkeys](/docs/auth#passkeys) has the details.
+
+### Reminders
+
+Whether to get reminder emails, where they go and how long before a due date. [Email reminders](/docs/dates-and-reminders#email-reminders) explains when they're sent.

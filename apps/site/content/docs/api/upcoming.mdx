@@ -3,6 +3,8 @@ title: Upcoming
 description: Current facts with a due date in the next N days, soonest first.
 ---
 
+This route returns what's due soon: current facts whose due date falls in the next N days.
+
 ## GET /v1/upcoming
 
 Lists current facts whose due date falls between `past_days` ago and `days` ahead, soonest first. See [dates and reminders](/docs/dates-and-reminders) for how dates work.
@@ -17,7 +19,7 @@ Lists current facts whose due date falls between `past_days` ago and `days` ahea
 | `limit` | integer | no | `200` | 1 to 500 |
 
 ```bash
-curl "https://recall.zakiego.com/v1/upcoming?container=alice&days=60&tz=Asia/Makassar" \
+curl "http://localhost:4800/v1/upcoming?container=alice&days=60&tz=Asia/Makassar" \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 
@@ -30,15 +32,23 @@ curl "https://recall.zakiego.com/v1/upcoming?container=alice&days=60&tz=Asia/Mak
   "memories": [
     {
       "id": "mem_...",
+      "workspaceId": "ws_...",
       "container": "alice",
       "fact": "Car insurance with Astra renews",
+      "keywords": "car insurance renewal asuransi mobil perpanjang",
       "kind": "dynamic",
+      "sourceDocumentId": "doc_...",
+      "supersedesId": null,
+      "validFrom": 1762675200000,
+      "validTo": null,
+      "createdAt": 1762675200000,
+      "reviewNote": null,
+      "conflictsWithId": null,
       "eventDate": null,
       "eventPrecision": null,
       "dueDate": "2026-11-16",
       "duePrecision": "day",
-      "daysLeft": 6,
-      "createdAt": 1762675200000
+      "daysLeft": 6
     }
   ]
 }

@@ -7,14 +7,17 @@ A self-hosted memory engine for AI agents. You send it chats, notes, URLs or fil
 > [!NOTE]
 > Recall is experimental and still early. Things may change between releases, so keep a backup of anything you care about.
 
-![The Memories page: a profile summary and a list of facts, one expanded to show its two versions](docs/screenshots/app-memories-desktop.webp)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/site/public/docs/screenshots/memories-dark.webp">
+  <img src="apps/site/public/docs/screenshots/memories-light.webp" alt="The Memories page: a profile summary and a list of facts" width="1280" height="820">
+</picture>
 
 I built it so Claude Code, claude.ai and my own apps share one memory about me and my projects, on hardware I control. It runs in production at https://recall.zakiego.com (sign-in is invite-only).
 
 ## Features
 
 - Facts that stay current. When new content contradicts an old fact, Recall writes a new version and closes the old one. History is kept. When it can't tell which one is right, it flags both for review.
-- Fast local search. SQLite FTS5 and sqlite-vec, merged with reciprocal rank fusion. No LLM call on the search path, single-digit milliseconds once the embedding model is warm.
+- Fast local search. SQLite FTS5 and sqlite-vec, merged with reciprocal rank fusion. No LLM call on the search path.
 - Ask with citations. One LLM call over the top facts, answered only from them, with every claim linked to a fact.
 - MCP server. Streamable HTTP at `/mcp` with an API key, or OAuth 2.1 (PKCE, dynamic client registration) so it works as a claude.ai custom connector.
 - People. Extraction links facts to the people they mention and matches them by email, handle, name or alias. The dashboard can merge duplicates.
@@ -25,7 +28,7 @@ I built it so Claude Code, claude.ai and my own apps share one memory about me a
 
 ## How it works
 
-![How Recall fits together: agents, apps and the dashboard call one Go binary over REST, MCP and /app; its HTTP API and job loop (ingest, extract, profile) use SQLite with FTS5 and sqlite-vec and an ONNX Runtime embedder, and call an outside LLM gateway over HTTP](docs/diagrams/architecture.svg)
+![How Recall fits together: agents, apps and the dashboard call one Go binary over REST, MCP and /app; its HTTP API and job loop (ingest, extract, profile, ask) use SQLite with FTS5 and sqlite-vec and an ONNX Runtime embedder, and call an outside LLM gateway over HTTP](docs/diagrams/architecture.svg)
 
 1. `POST /v1/memories` stores the document and queues an ingest job. It returns 202 right away.
 2. Ingest fetches or parses the content (readable HTML, PDF, text, chat), chunks it and embeds the chunks.
@@ -47,38 +50,40 @@ Embeddings run on the box with `multilingual-e5-small` in a child process that e
 
 ## Quick start
 
-You need Docker and an OpenAI-compatible LLM endpoint for extraction.
+You need Docker and an OpenAI-compatible LLM endpoint. Recall uses it to pull facts out of what you send.
 
 ```bash
 git clone https://github.com/zakiego/recall.git && cd recall
-cp env.example .env           # then set RECALL_URL, SESSION_SECRET, GATEWAY_URL, GATEWAY_KEY
+cp env.example .env           # set SESSION_SECRET, GATEWAY_URL, GATEWAY_KEY and EXTRACT_MODEL
 docker compose up -d --build  # serves on 127.0.0.1:4800
-docker compose exec app recall create-user me --workspace me --new-workspace   # prompts for a password
+docker compose exec app recall create-user alice   # asks for a password, 12 characters or more
 ```
 
-Open http://localhost:4800/app and sign in. Create an API key under Settings, API keys, then:
+Open http://localhost:4800/app and log in. Create a key under **API keys** in the sidebar, then:
 
 ```bash
-curl -X POST http://localhost:4800/v1/memories?wait=1 \
-  -H "authorization: Bearer $KEY" -H 'content-type: application/json' \
-  -d '{"container":"me","content":"I switched to Puma running shoes."}'
+export RECALL_KEY=rcl_...
+
+curl -X POST "http://localhost:4800/v1/memories?wait=1" \
+  -H "Authorization: Bearer $RECALL_KEY" -H "Content-Type: application/json" \
+  -d '{"content":"I switched to Puma running shoes."}'
 
 curl -X POST http://localhost:4800/v1/search \
-  -H "authorization: Bearer $KEY" -H 'content-type: application/json' \
-  -d '{"container":"me","q":"what shoes"}'
+  -H "Authorization: Bearer $RECALL_KEY" -H "Content-Type: application/json" \
+  -d '{"q":"what shoes"}'
 ```
 
 Connect Claude Code over MCP:
 
 ```bash
-claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer $KEY"
+claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer $RECALL_KEY"
 ```
 
-The port is published on loopback only. Put a reverse proxy or tunnel with TLS in front of it for anything beyond your own machine, and set `RECALL_URL` to that public origin.
+The [quickstart](https://recall.zakiego.com/docs/quickstart) has what each step should print and what to check when it doesn't. The port is published on loopback only. Put a reverse proxy or tunnel with TLS in front of it for anything beyond your own machine, and set `RECALL_URL` to that public origin.
 
 ## Configuration
 
-All configuration is environment variables. `env.example` lists every one with a placeholder.
+All configuration is environment variables. These are the ones to set first.
 
 | Variable | Required | What it does |
 |---|---|---|
@@ -87,15 +92,8 @@ All configuration is environment variables. `env.example` lists every one with a
 | `GATEWAY_URL` | yes | OpenAI-compatible base URL serving streamed `/v1/chat/completions` |
 | `GATEWAY_KEY` | yes | Bearer key for the gateway |
 | `EXTRACT_MODEL` | no | Model for extraction, profiles and Ask. Default `claude-haiku-5-5` |
-| `FALLBACK_MODEL` | no | Used when the gateway rejects `EXTRACT_MODEL`. Defaults to the same model |
-| `ADMIN_PASSWORD_HASH` | no | Read only when there are no users: creates user `admin`, owner of workspace Home, with this hash (`recall hash-password`) |
-| `RECALL_DEFAULT_CONTAINER` | no | Container used when a request names none. Default `default` |
-| `DATA_DIR` | no | Where `recall.db` and `models/` live. `/data` in the image |
-| `PASSKEY_RP_ID` | no | Passkey relying party id. Defaults to the hostname of `RECALL_URL` |
-| `RECALL_EMBED`, `RECALL_EMBED_IDLE_MS` | no | `child` (default) or `inline` embedder, and how long the child waits idle before exiting |
-| `RECALL_JOBS` | no | `off` stops the job loop |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CONNECTOR_SECRET` | no | Gmail connector. Redirect URI `RECALL_URL/app/connectors/google/callback` |
-| `RESEND_API_KEY`, `RECALL_EMAIL_FROM` | no | Reminder emails through Resend |
+
+The [configuration page](https://recall.zakiego.com/docs/self-hosting/configuration) lists every variable. `env.example` has each with a placeholder.
 
 ## API and MCP
 
@@ -115,7 +113,7 @@ MCP tools: `get_playbook`, `add_memory`, `search_memories`, `ask_memory`, `get_p
 
 ## Deployment
 
-The Quick start's `docker compose` setup is the deployment. `docs/operations.md` and the [self-hosting docs](https://recall.zakiego.com/docs/self-hosting) cover deploys, backups and restores.
+The Quick start's `docker compose` setup is the deployment. `docs/operations.md` and the [self-hosting docs](https://recall.zakiego.com/docs/self-hosting) cover configuration, backups, restores and upgrades.
 
 ## Development
 
@@ -128,9 +126,12 @@ apps/server/scripts/fetch-onnxruntime.sh                                        
 (cd apps/server && go build -tags sqlite_fts5 -o bin/recall ./cmd/recall)
 (cd apps/server && DATA_DIR=../app/data bin/recall serve)   # API, MCP and jobs on :3000
 (cd apps/app && npx vite dev)                               # dashboard at http://localhost:4800/app, API proxied to :3000
+(cd apps/site && npx next dev --port 4810)                  # the landing page and docs at http://localhost:4810
 ```
 
 The server reads only its process environment, not an env file. Export your values first (`set -a; . ../app/.env; set +a`).
+
+The binary listens on port 3000 (`PORT`, `HOST`), and `RECALL_URL` defaults to `http://localhost:4800`, the Vite dev server. To serve a built dashboard from the binary instead, set `RECALL_WEB_DIR` to the build folder and `RECALL_URL` to the binary's own address. Admin commands need the same `DATA_DIR` as the server: `DATA_DIR=../app/data bin/recall list-users`.
 
 Tests:
 

@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: Workspaces, containers, facts, documents and jobs, and how they relate.
+description: How workspaces, containers, facts, documents and jobs fit together.
 ---
 
 <ConceptsDiagram>
@@ -43,11 +43,11 @@ A memory is one fact. The API calls them memories. Ids look like `mem_...`.
 | `conflictsWithId` | The other fact in its newest conflict, or `null`. Resolving, editing or deleting either side clears the note on both. Facts flagged before this field existed have `null`. |
 | `createdAt` | Unix milliseconds. |
 
-**Static vs dynamic.** Static facts are stable traits: a name, a birthplace, a native language, long-held values. Dynamic facts change: a current job, project status, recent preferences, plans. The profile has one summary per kind.
+Static vs dynamic. Static facts are stable traits: a name, a birthplace, a native language, long-held values. Dynamic facts change: a current job, project status, recent preferences, plans. The profile has one summary per kind.
 
-**Keywords in two languages.** The keywords exist so a search in Indonesian finds a fact written in English, and the other way round. They're indexed in FTS5 next to the fact (at half its weight) and are part of the text that gets embedded.
+Keywords in two languages. The keywords exist so a search in Indonesian finds a fact written in English, and the other way round. They're indexed in FTS5 next to the fact (at half its weight) and are part of the text that gets embedded.
 
-**History.** Facts are never edited in place. A change writes a new row that points back at the old one, and the old one gets a `validTo`. A delete only sets `validTo`. See [supersede and version chains](/docs/how-it-works#supersede-and-version-chains).
+History. Facts are never edited in place. A change writes a new row that points back at the old one, and the old one gets a `validTo`. A delete only sets `validTo`. See [supersede and version chains](/docs/how-it-works#supersede-and-version-chains).
 
 ## Documents
 
@@ -81,7 +81,7 @@ Chunks are the document's text cut into pieces of about 800 words with 100 words
 
 ## Jobs
 
-All slow work runs in a background job loop inside the same process, one job at a time.
+All slow work runs in a background job loop inside the same process, one background job at a time, plus one slot only an ask can take.
 
 | Type | What it does |
 |---|---|
@@ -89,6 +89,10 @@ All slow work runs in a background job loop inside the same process, one job at 
 | `extract` | Calls the LLM, writes facts, marks the document `done`, queues `profile` if anything changed. |
 | `profile` | Rebuilds the container's static and dynamic summary. |
 | `ask` | Answers one question for a waiting request. |
+| `reminders` | Sends the [email reminders](/docs/dates-and-reminders#email-reminders). |
+| `backfill_dates` | [Dates older facts](/docs/dates-and-reminders#dating-older-facts). |
+| `people_backfill` | Links older facts to [people](/docs/people#backfill). |
+| `app_sync` | Pulls changes from a [feed](/docs/feeds). |
 
 Asks go first. Other jobs run oldest first and retry after 30 s, 2 minutes and 10 minutes before giving up. See [jobs, retries and priority](/docs/how-it-works#jobs-retries-and-priority).
 

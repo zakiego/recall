@@ -1,0 +1,84 @@
+---
+title: Run your own instance
+description: What runs, what it needs, and how to put it on the internet.
+---
+
+The [quickstart](/docs/quickstart) gets Recall running. This section keeps it running: what the pieces are, what to configure, and how to back up and upgrade.
+
+## What runs
+
+<ArchitectureDiagram>
+Agents and browsers reach Recall over REST, MCP and the dashboard. On one machine they can talk to it directly. Anything further away goes through your proxy or tunnel, which adds TLS. On your server, a Docker host runs one Recall container (apps/server): one Go binary with the dashboard, REST, MCP, auth and the OAuth server, the job loop, and embeddings through ONNX Runtime. The container keeps its state in the /data volume: recall.db (SQLite with FTS5 and sqlite-vec), models/ for the cached embedding model, uploads/ for files waiting for ingest, and backups/ for snapshots. For LLM work, the container calls an LLM gateway at POST /v1/chat/completions.
+</ArchitectureDiagram>
+
+- One container. The server is one Go binary (`recall`) with the dashboard's files built in. The dashboard, the REST API, the MCP server, sign-in and the OAuth server, and the job loop all run in one process.
+- One SQLite file. `recall.db` in the data volume holds everything: users, sessions, workspaces, documents, chunks, memories, the FTS5 and sqlite-vec indexes, profiles and jobs. Migrations run at boot.
+- Embeddings on the box. `multilingual-e5-small` runs through ONNX Runtime in a child process that stops after 5 idle minutes (`RECALL_EMBED_IDLE_MS` in `compose.yaml`; 10 without it), so its memory goes back between bursts of work. The model downloads on first use (about 120 MB) and is cached in the volume under `models/`, so later boots don't fetch it again.
+- LLM calls through a gateway. Extraction, profiles and Ask call any OpenAI-compatible endpoint: `POST /v1/chat/completions`, streamed, with a bearer key. Recall reads the stream to the end and parses the text as JSON. Search never calls it.
+
+## What it needs
+
+- Docker with Compose.
+- Memory. Compose caps the container at 768 MB (`compose.yaml`). The author's instance measured 15 MiB idle, 190 to 230 MiB with the embedding model loaded, and a 297 MiB peak while ingesting a 400-section document.
+- Disk. The image is about 80 MB. The embedding model is about 120 MB, downloaded once from huggingface.co on first use, so the server needs outbound internet that one time. The database grows with what you store.
+
+## The LLM gateway
+
+Recall sends every document to an LLM to pull facts out of it, and uses the same endpoint for profiles and Ask. Any OpenAI-compatible endpoint works if it accepts these requests.
+
+The request is `POST <GATEWAY_URL>/v1/chat/completions` with `Authorization: Bearer <GATEWAY_KEY>`. The body has `model`, `reasoning_effort: "low"`, `stream: true` and two messages. The reply is an OpenAI chat-completions event stream whose text is one JSON object.
+
+So:
+
+- `GATEWAY_URL` is the base URL without `/v1`. Recall adds `/v1/chat/completions`.
+- `EXTRACT_MODEL` has to be a model the endpoint serves. The default is `claude-haiku-5-5`.
+- The endpoint has to accept `reasoning_effort` and streaming.
+- Inside the container `localhost` is the container itself. A model server on the Docker host needs the host's address (`host.docker.internal` on Docker Desktop and OrbStack).
+
+```bash
+GATEWAY_URL=https://llm.example.com
+GATEWAY_KEY=sk-...
+EXTRACT_MODEL=your-model-name
+```
+
+Without a working gateway, a write with `?wait=1` waits 60 seconds and comes back with `"settled": false`, and search finds no facts. The document stays `processing` while the job loop retries, and the server log says why. [Troubleshooting](/docs/troubleshooting) has the fix.
+
+## The address
+
+Compose publishes `127.0.0.1:4800` on the host to the container's port 3000, so only the host itself can reach it.
+
+`RECALL_URL` has to match the address in the browser's bar exactly. `localhost` and `127.0.0.1` are different origins, and so are `http` and `https`. A mismatch answers `403` with `INVALID_ORIGIN` at login.
+
+## Putting it on the internet
+
+Put a reverse proxy or tunnel with TLS in front of the container, and set `RECALL_URL` to the public `https://` origin. Then the session cookie is marked `Secure`, and passkeys work: they need a host name, and browsers want HTTPS or `localhost`.
+
+The proxy has to:
+
+- allow request bodies of 21 MB, for file uploads,
+- wait at least 120 s for a response, because `?wait=1` holds up to 120 s and Ask up to 90 s,
+- overwrite `X-Forwarded-For` with the real client address, and drop any `CF-Connecting-IP` and `X-Real-IP` the client sent (unless the proxy is Cloudflare, which sets `CF-Connecting-IP` itself). Sign-in rate limits trust the first of those three headers they find.
+
+The author's instance sits behind a Cloudflare tunnel. Caddy, nginx or any tunnel does the same job.
+
+The container serves `/app`, `/v1`, `/mcp`, `/health`, `/api/auth` and `/.well-known/oauth-*`, and `/` redirects to `/app`.
+
+## The image
+
+The `Dockerfile` builds from the repo root. The site and the edge worker never enter the image.
+
+- Three stages. The first builds the dashboard (`apps/app`, Vite). The second builds the Go server (`apps/server`) with the dashboard's files embedded, and fetches ONNX Runtime. The final stage is `gcr.io/distroless/cc-debian12`: the `recall` binary and ONNX Runtime, no shell and no package manager. ONNX Runtime ships glibc builds only, so Alpine is out.
+- About 80 MB.
+- Runs as uid 1000. `/data` is a volume owned by that user.
+- Starts with `recall serve`.
+- A health check runs `recall healthcheck` (it fetches `/health`) every 30 s (5 s timeout, 3 retries) after a 60 s start period, which covers the first-boot model download.
+
+The compose file adds:
+
+- `restart: unless-stopped`,
+- logs capped at 30 MB per container (3 files of 10 MB),
+- a named volume mounted at `/data`.
+
+### First boot
+
+On boot the app opens the database (running migrations), creates the first user if `ADMIN_PASSWORD_HASH` is set and there are no users yet, warms up the embedding model, and starts the job loop. That bootstrap user is named `admin` and owns a workspace named Home. With no users and no hash, the login page tells you to create the first owner with the CLI. API keys keep working either way.

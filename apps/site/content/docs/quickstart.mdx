@@ -1,0 +1,151 @@
+---
+title: Quickstart
+description: Run Recall with Docker Compose, save your first memory and connect an agent.
+---
+
+This page takes you from a fresh clone to a saved memory, a cited answer and a connected agent.
+
+What you need:
+
+- Docker with Compose.
+- An OpenAI-compatible LLM endpoint: its base URL, a key and a model name. Recall sends each document there to pull facts out of it. [The LLM gateway](/docs/self-hosting#the-llm-gateway) has the details.
+
+Three terms show up on every page. A workspace is who can see the data. A container is a named set of facts inside a workspace. A fact (also called a memory) is one short statement, like "Runs in Puma shoes". [Concepts](/docs/concepts) has the rest.
+
+<Steps>
+<Step>
+
+### Get the code and configure it
+
+```bash
+git clone https://github.com/zakiego/recall.git && cd recall
+cp env.example .env
+```
+
+Set these four in `.env`:
+
+| Variable | Value |
+|---|---|
+| `SESSION_SECRET` | The output of `openssl rand -base64 48` |
+| `GATEWAY_URL` | Your endpoint's base URL, without `/v1` |
+| `GATEWAY_KEY` | Your endpoint's key |
+| `EXTRACT_MODEL` | A model your endpoint serves. The default is `claude-haiku-5-5` |
+
+`RECALL_URL` is already `http://localhost:4800`. Inside the container `localhost` is the container itself, so a model server running on the Docker host needs the host's address (`host.docker.internal` on Docker Desktop and OrbStack).
+
+</Step>
+<Step>
+
+### Start it
+
+```bash
+docker compose up -d --build
+curl -s http://localhost:4800/health
+```
+
+The health check prints `{"ok":true,"vec":"v0.1.9"}` (the version can differ). The first boot downloads the embedding model, about 120 MB. If `GATEWAY_URL` is empty, Compose stops with `set GATEWAY_URL in .env`.
+
+</Step>
+<Step>
+
+### Create your user
+
+```bash
+docker compose exec app recall create-user alice
+```
+
+It asks for a password of 12 or more characters, then prints `created alice (usr_...), owner of alice (alice)`. A username is 3 to 32 characters.
+
+</Step>
+<Step>
+
+### Log in and make a key
+
+Open `http://localhost:4800/app` and log in. Click **API keys** in the sidebar, then **New key**. Copy the key, it's shown once:
+
+```bash
+export RECALL_KEY=rcl_...
+```
+
+![The API keys page with one key](/docs/screenshots/keys-light.webp)
+![The API keys page with one key](/docs/screenshots/keys-dark.webp)
+
+Or make one from the terminal:
+
+```bash
+export RECALL_KEY=$(docker compose exec -T app recall create-key quickstart --quiet)
+```
+
+</Step>
+<Step>
+
+### Save a memory
+
+```bash
+curl -X POST "http://localhost:4800/v1/memories?wait=1" \
+  -H "Authorization: Bearer $RECALL_KEY" -H "Content-Type: application/json" \
+  -d '{"content":"I switched to Puma running shoes."}'
+```
+
+`?wait=1` holds the reply until the facts are extracted. A working reply, trimmed:
+
+```json
+{"id":"doc_4m2k8q1x7v3c9p5z","container":"default","status":"done","settled":true,"error":null,
+ "added":[{"id":"mem_7r1t5w9y3b6n2k8h","fact":"Runs in Puma running shoes"}],"updated":[],"invalidated":0}
+```
+
+If the call waits 60 seconds and comes back with `"settled": false`, and search then returns nothing, Recall can't reach the gateway. Check `docker compose logs app | grep jobs`, and see [Troubleshooting](/docs/troubleshooting).
+
+</Step>
+<Step>
+
+### Search and ask
+
+```bash
+curl -X POST http://localhost:4800/v1/search \
+  -H "Authorization: Bearer $RECALL_KEY" -H "Content-Type: application/json" \
+  -d '{"q":"what shoes"}'
+```
+
+Search returns `results`, each with the fact's `text` and a `score`. No LLM call is involved.
+
+```bash
+curl -X POST http://localhost:4800/v1/ask \
+  -H "Authorization: Bearer $RECALL_KEY" -H "Content-Type: application/json" \
+  -d '{"question":"What running shoes do I wear?"}'
+```
+
+Ask returns an `answer` like `"Runs in Puma running shoes [1]."`, `"covered":true`, and `citations` that point at the fact's id.
+
+</Step>
+<Step>
+
+### See it in the dashboard
+
+The Memories page shows the fact. These writes named no container, so they went to `default`, the container the dashboard opens on. A write that names a container shows up after you pick it in the **Container** switcher in the header.
+
+
+![The Memories page: a profile summary and a list of facts](/docs/screenshots/memories-light.webp)
+![The Memories page: a profile summary and a list of facts](/docs/screenshots/memories-dark.webp)
+
+</Step>
+<Step>
+
+### Connect an agent
+
+```bash
+claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer $RECALL_KEY"
+claude mcp list
+```
+
+`claude mcp list` should show `recall` as Connected. [Connect an agent](/docs/connect) has the config for Claude Desktop, claude.ai and other clients.
+
+</Step>
+</Steps>
+
+## Next
+
+- [Concepts](/docs/concepts): workspaces, containers, facts, documents and jobs.
+- [Dashboard tour](/docs/dashboard): what each page of the dashboard shows.
+- [Self-hosting](/docs/self-hosting): configuration, backups and upgrades.
+- [Troubleshooting](/docs/troubleshooting): what a symptom means and what to change.

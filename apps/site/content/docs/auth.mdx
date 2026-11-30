@@ -1,46 +1,56 @@
 ---
 title: Auth
-description: Users, passkeys, invites, roles, API keys, sessions and the protections around them.
+description: How people sign in to the dashboard and how agents get an API key.
 ---
 
-Recall has two ways in. People sign in to the dashboard at `/app` with a username and password or a passkey. Agents call `/v1` and `/mcp` with an API key. Sign-in runs at `/api/auth/*`. It started on Better Auth; the Go server keeps its tables, password hashes and passkeys, so accounts carried over unchanged.
+Recall has two ways in. People sign in to the dashboard at `/app` with a username and password or a passkey. Agents call `/v1` and `/mcp` with an API key. Sign-in runs at `/api/auth/*`.
 
 ## Users
 
-- A user signs in with a **username and password**. There's no email login and Recall sends no email.
+- A user signs in with a **username and password**. There's no email login. Recall sends no account email: no verification and no password reset.
 - Usernames are 3 to 32 characters: letters, numbers, dots and `_`. They're matched without regard to case, and the casing you typed is kept for display. A username never changes once created.
-- Passwords are 12 to 256 characters. New passwords are hashed with scrypt (Better Auth's format). The older `pbkdf2$sha256$...` format from `ADMIN_PASSWORD_HASH` still verifies.
-- Every user has an email in the database (Better Auth required one), so each one gets a placeholder `<username>@users.recall.invalid`. The `.invalid` domain is reserved and can never receive mail. The UI never shows it.
-- Users are created three ways only: by the [admin CLI](/docs/self-hosting#admin-cli), by the first-boot bootstrap from `ADMIN_PASSWORD_HASH`, or by accepting an invite.
-- A signed-in user changes their password and manages passkeys in Settings, Account.
+- Passwords are 12 to 256 characters. New passwords are hashed with scrypt. The older `pbkdf2$sha256$...` format from `ADMIN_PASSWORD_HASH` still verifies.
+- Every user has an email in the database, so each one gets a placeholder `<username>@users.recall.invalid`. The `.invalid` domain is reserved and can never receive mail. The UI never shows it.
+- Users are created three ways only: by the [admin CLI](/docs/self-hosting/admin-cli), by the first-boot bootstrap from `ADMIN_PASSWORD_HASH`, or by accepting an invite.
+- A signed-in user changes their password and manages passkeys under **Account** in the sidebar (`/app/settings/account`).
 
 ## Passkeys
 
-After signing in with a password, a user can add a passkey in Settings, Account, and then use "Sign in with a passkey" on the login page.
+After signing in with a password, a user can add a passkey under **Account**, and then use **Log in with a passkey** on the login page.
 
-- The relying party id (`rpID`) is the hostname of `RECALL_URL` (`recall.zakiego.com` in production), unless `PASSKEY_RP_ID` overrides it.
+- The relying party id (`rpID`) is the hostname of `RECALL_URL` (`recall.example.com` for `https://recall.example.com`), unless `PASSKEY_RP_ID` overrides it.
 - The WebAuthn origin is the origin of `RECALL_URL`.
 - Passkeys are bound to that hostname. Because the dashboard moved under `/app` on the same host and `/api/auth` stayed at the root, existing passkeys kept working.
 - A user can list and remove their own passkeys.
 
 ## Invites
 
-Owners and admins invite people from Settings, Members.
+Owners and admins invite people from **Members** in the sidebar (`/app/settings/members`).
+
+
+![The Members page with an owner and a member](/docs/screenshots/members-light.webp)
+![The Members page with an owner and a member](/docs/screenshots/members-dark.webp)
 
 <Steps>
 <Step>
 
-**Create a link.** Pick a role and copy the link, `https://recall.zakiego.com/app/invite/<token>`. It's shown once, like an API key. Only the token's sha256 hash is stored.
+### Create a link
+
+Pick a role and copy the link, `http://localhost:4800/app/invite/<token>`. It's shown once, like an API key. Only the token's sha256 hash is stored.
 
 </Step>
 <Step>
 
-**Send it.** It's good for 7 days and works once.
+### Send it
+
+It's good for 7 days and works once.
 
 </Step>
 <Step>
 
-**The invitee opens it.** Someone who isn't signed in picks a username and password. The account, the membership and a session are created in one step. Someone who is already signed in just joins, and the workspace becomes their active one.
+### The invitee opens it
+
+Someone who isn't signed in picks a username and password. The account, the membership and a session are created in one step. Someone who is already signed in just joins, and the workspace becomes their active one.
 
 </Step>
 </Steps>
@@ -50,7 +60,7 @@ Rules:
 - Single use: the invite is claimed and the membership written in one transaction, so two people can't use the same link.
 - Only owners can create owner invites. Admins can invite admins and members.
 - A link only works while its creator could still create it. Removing the creator from the workspace revokes their pending links. Demoting them revokes the links at roles they can no longer hand out. Acceptance checks the creator's current role again.
-- Owners and admins can revoke a pending link from Settings, Members.
+- Owners and admins can revoke a pending link from **Members**.
 - An invalid link says so plainly: not valid, already used, revoked or expired.
 
 ## Roles
@@ -77,8 +87,8 @@ Each membership has one role per workspace.
 - A key looks like `rcl_` followed by 32 random characters.
 - It belongs to one workspace and only ever sees that workspace's data.
 - It's shown once, when created. Recall stores only its sha256 hash and the first 10 characters (for display).
-- Owners and admins create and revoke keys in Settings, API keys. Every member can see the list: name, prefix, who created it, when it was created and last used, and whether it's revoked.
-- An operator with access to the server can also create, list and revoke keys with the [admin CLI](/docs/self-hosting#admin-cli).
+- Owners and admins create and revoke keys under **API keys** in the sidebar (`/app/settings/keys`). Every member can see the list: name, prefix, who created it, when it was created and last used, and whether it's revoked.
+- An operator with access to the server can also create, list and revoke keys with the [admin CLI](/docs/self-hosting/admin-cli).
 - Send it as `Authorization: Bearer rcl_...` (or `X-API-Key: rcl_...`). A revoked key stops working on the next request.
 - `last used` is updated at most once a minute per key.
 
@@ -94,11 +104,11 @@ Each membership has one role per workspace.
 
 - Recall refuses every write to `/api/auth` whose `Origin` isn't `RECALL_URL`'s origin, or whose `Sec-Fetch-Site` is `cross-site`, including sign-in (so there's no login CSRF). Those get `403` with `INVALID_ORIGIN`.
 - Dashboard calls that change anything refuse `Sec-Fetch-Site: cross-site` and a mismatched `Origin`.
-- The organization endpoints Better Auth had aren't reachable (`404`). Workspace, role and invite changes go through Recall's own rules instead.
+- There are no organization endpoints. Workspace, role and invite changes go through Recall's own rules.
 
 ## Rate limits
 
-All limits are in memory, per client IP (the `CF-Connecting-IP` header, then `X-Forwarded-For`, then `X-Real-IP`), in 60-second windows.
+All limits are in memory. Unless a row says otherwise, they count per client IP (the `CF-Connecting-IP` header, then `X-Forwarded-For`, then `X-Real-IP`), in 60-second windows.
 
 | What | Limit |
 |---|---|
@@ -106,7 +116,15 @@ All limits are in memory, per client IP (the `CF-Connecting-IP` header, then `X-
 | Passkey sign-in (verify) | 5 per minute |
 | Passkey sign-in (get options) | 10 per minute |
 | Password change | 5 per minute |
+| `/oauth2/register` | 5 per minute |
+| `/oauth2/client/rotate-keys` | 5 per minute |
+| `/oauth2/token` | 20 per minute |
+| `/oauth2/authorize` | 30 per minute |
+| `/oauth2/revoke` | 30 per minute |
+| `/oauth2/userinfo` | 60 per minute |
 | Everything else under `/api/auth` | 100 per minute |
 | Invite lookup and acceptance | 10 per minute |
+| Ask, REST and MCP together | 60 per 10 minutes per API key (not per IP) |
+| Test reminder email | 5 per 10 minutes per user (not per IP) |
 
-The REST API and MCP have no rate limits.
+With no `CF-Connecting-IP`, `X-Forwarded-For` or `X-Real-IP` header, every client shares one bucket, so an instance reached without a proxy allows 5 sign-ins per minute in total. IPv6 addresses are counted per /64.

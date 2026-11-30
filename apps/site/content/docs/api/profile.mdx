@@ -3,6 +3,8 @@ title: Profile
 description: The container's static and dynamic summary, the facts behind it, and an optional search.
 ---
 
+The profile is a short summary of a container, written from its facts. Agents read it at the start of a task.
+
 ## GET /v1/profile
 
 Returns the stored profile of a container and its newest current facts. It reads what's already there and never calls the LLM. The summaries are rebuilt in the background after facts change (see [profile](/docs/how-it-works#profile)).
@@ -13,7 +15,7 @@ Returns the stored profile of a container and its newest current facts. It reads
 | `q` | string | no | | up to 2,000 characters. When set, adds `searchResults` |
 
 ```bash
-curl "https://recall.zakiego.com/v1/profile?container=alice&q=shoes" \
+curl "http://localhost:4800/v1/profile?container=alice&q=shoes" \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 
@@ -36,7 +38,12 @@ curl "https://recall.zakiego.com/v1/profile?container=alice&q=shoes" \
       "validFrom": 1762588800000,
       "validTo": null,
       "createdAt": 1762588800000,
-      "reviewNote": null
+      "reviewNote": null,
+      "conflictsWithId": null,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null
     }
   ],
   "dynamicMemories": [
@@ -52,7 +59,12 @@ curl "https://recall.zakiego.com/v1/profile?container=alice&q=shoes" \
       "validFrom": 1762675200000,
       "validTo": null,
       "createdAt": 1762675200000,
-      "reviewNote": null
+      "reviewNote": null,
+      "conflictsWithId": null,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null
     }
   ],
   "searchResults": [
@@ -64,10 +76,15 @@ curl "https://recall.zakiego.com/v1/profile?container=alice&q=shoes" \
       "keywords": "shoes sneakers running footwear sepatu lari merek brand puma",
       "sourceDocumentId": "doc_...",
       "createdAt": 1762675200000,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null,
       "score": 0.03279,
       "ftsRank": 1,
       "vecRank": 1,
-      "similarity": 0.86
+      "similarity": 0.86,
+      "people": []
     }
   ]
 }

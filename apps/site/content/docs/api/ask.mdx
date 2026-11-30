@@ -3,6 +3,8 @@ title: Ask
 description: A short answer written only from stored facts, with citations mapped to real ids.
 ---
 
+Ask sends a question to the LLM with the container's best matching facts and returns a short answer that cites them.
+
 ## POST /v1/ask
 
 Answers a question from the container's top 12 facts (plus 6 document chunks with `include_chunks`). It's one LLM call, run as an `ask` job that goes ahead of background work. The request waits up to 90 s. See [Ask](/docs/ask) for how answers are grounded.
@@ -14,7 +16,7 @@ Answers a question from the container's top 12 facts (plus 6 document chunks wit
 | `include_chunks` | boolean | no | `false` | Also read the 6 best-matching document chunks |
 
 ```bash
-curl -X POST https://recall.zakiego.com/v1/ask \
+curl -X POST http://localhost:4800/v1/ask \
   -H "Authorization: Bearer $RECALL_KEY" \
   -H "Content-Type: application/json" \
   -d '{"container":"alice","question":"What running shoes do I wear?","include_chunks":true}'
@@ -77,7 +79,8 @@ When the container has no current facts (and, with `include_chunks`, no chunks e
 | Status | `type` | When |
 |---|---|---|
 | `400` | `invalid_request` | Missing or empty `question` |
-| `502` | `gateway_error` | The LLM gateway returned an error |
+| `429` | `rate_limited` | Ask only: more than 60 asks in 10 minutes on one key. `Retry-After` says how many seconds to wait. |
+| `502` | `gateway_error` | The LLM gateway returned an error. With no `GATEWAY_KEY` on the server, the message is `The gateway failed: GATEWAY_KEY is not set` |
 | `502` | `bad_answer` | The model's reply couldn't be read, even after one retry |
 | `502` | `gateway_unreachable` | The gateway couldn't be reached |
 | `503` | `jobs_disabled` | The job loop is off on this server, so nothing can answer |
@@ -90,6 +93,12 @@ When the container has no current facts (and, with `include_chunks`, no chunks e
     "message": "No answer within 90 s. The gateway is slow or Recall is busy extracting a large document. Try again in a minute."
   }
 }
+```
+
+Past the limit, the reply is `429` with a `Retry-After` header:
+
+```json
+{"error":{"type":"rate_limited","message":"Too many asks with this API key. Try again in 568 s."}}
 ```
 
 On a timeout, an ask that hasn't started yet is dropped from the queue, and one that's already running has its LLM call aborted. Asks are never retried.

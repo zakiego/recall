@@ -3,12 +3,14 @@ title: Health
 description: The unauthenticated health check, and what a 503 means.
 ---
 
+The health check needs no key, so a proxy, Compose or a monitor can call it.
+
 ## GET /health
 
 No authentication. The container's health check and the deploy script read its status, so anything that makes the app unsafe to serve turns it non-200.
 
 ```bash
-curl https://recall.zakiego.com/health
+curl http://localhost:4800/health
 ```
 
 When the app is healthy it returns `200` with the loaded sqlite-vec version:
@@ -30,9 +32,10 @@ The app records every migration it applies. If the database holds a migration th
 }
 ```
 
-This happens when a deploy ran a new image that migrated the database and then rolled back to the previous image. Fix it by deploying the newer build again, or by restoring the pre-deploy backup taken before that migration. See [deploys](/docs/self-hosting#deploys).
+This happens when a deploy ran a new image that migrated the database and then rolled back to the previous image. Fix it by deploying the newer build again, or by restoring the pre-deploy backup taken before that migration. See [upgrades](/docs/self-hosting/upgrades).
 
 | Status | When |
 |---|---|
 | `200` | Healthy |
 | `503` | The database is newer than the running build |
+| `500` | The database couldn't be read. The body is the plain text `Internal Server Error` |

@@ -70,6 +70,9 @@ Read from the environment Claude Code runs in. Only `RECALL_HOOKS_URL` is requir
 | `RECALL_HOOKS_MIN_PROMPTS` | `2` |
 | `RECALL_HOOKS_MAX_SUMMARY_CHARS` | `12000` |
 | `RECALL_HOOKS_LOG` | `~/.cache/recall-hooks.log` |
+| `RECALL_HOOKS_DISABLE_FILE` | `~/.config/recall/hooks-disabled` |
+| `RECALL_HOOKS_LOG_MAX_BYTES` | `524288` (512 KB) |
+| `RECALL_HOOKS_CAPTURE_TIMEOUT_MS` | `20000` |
 
 ## Log
 
