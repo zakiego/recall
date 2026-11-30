@@ -91,7 +91,7 @@ curl -X POST "http://localhost:4800/v1/memories?wait=1" \
  "added":[{"id":"mem_7r1t5w9y3b6n2k8h","fact":"Runs in Puma running shoes"}],"updated":[],"invalidated":0}
 ```
 
-If the call waits 60 seconds and comes back with `"settled": false`, and search then returns nothing, Recall can't reach the gateway. Check `docker compose logs app | grep jobs`.
+If the call waits 60 seconds and comes back with `"settled": false`, and search then returns nothing, Recall can't reach the gateway. Check `docker compose logs app | grep jobs`, and see [Troubleshooting](/docs/troubleshooting).
 
 </Step>
 <Step>
@@ -140,3 +140,4 @@ claude mcp list
 
 - [Concepts](/docs/concepts): workspaces, containers, facts, documents and jobs.
 - [Self-hosting](/docs/self-hosting): configuration, backups and upgrades.
+- [Troubleshooting](/docs/troubleshooting): what a symptom means and what to change.

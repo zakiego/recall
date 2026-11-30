@@ -41,7 +41,7 @@ GATEWAY_KEY=sk-...
 EXTRACT_MODEL=your-model-name
 ```
 
-Without a working gateway, a write with `?wait=1` waits 60 seconds and comes back with `"settled": false`, and search finds no facts. The document stays `processing` while the job loop retries, and the server log says why.
+Without a working gateway, a write with `?wait=1` waits 60 seconds and comes back with `"settled": false`, and search finds no facts. The document stays `processing` while the job loop retries, and the server log says why. [Troubleshooting](/docs/troubleshooting) has the fix.
 
 ## The address
 
