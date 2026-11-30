@@ -1,0 +1,92 @@
+---
+title: Backups and restore
+description: Take a consistent snapshot of the database and put one back.
+---
+
+From the compose project directory:
+
+```bash
+docker compose exec -T app recall backup - > recall-$(date +%F).db.gz
+gzip -t recall-$(date +%F).db.gz
+```
+
+`recall backup -` takes a consistent snapshot inside the running container with SQLite's online backup API, so it's safe while the app writes. The copy is switched out of WAL mode so it's one self-contained file, checked with `quick_check`, gzipped and streamed to stdout. `gzip -t` checks the file arrived whole.
+
+## Every night
+
+One cron line on the Docker host does it. Replace the folder with your compose project's:
+
+```bash
+15 3 * * * cd /path/to/recall && docker compose exec -T app recall backup - > backups/recall-$(date +\%F).db.gz
+```
+
+Copy the files somewhere off the machine, and delete old ones on your own schedule. The model cache isn't in the snapshot, because the app downloads it again.
+
+### An example for macOS
+
+`scripts/backup.sh` with `ops/install-backup.sh` is what the author runs: a launchd job that uploads each snapshot to an S3-compatible bucket with a 30-day lifecycle rule. Its paths are the author's, so read it before you use it.
+
+## Restore
+
+<Steps>
+<Step>
+
+### Get a snapshot
+
+Use a file you took with `recall backup -`, or copy one out of the volume:
+
+```bash
+docker run --rm -v recall_data:/data:ro node:26-bookworm-slim ls -1 /data/backups/
+mkdir -p /tmp/recall-restore
+docker compose cp app:/data/backups/<file>.db.gz /tmp/recall-restore/recall.db.gz
+gunzip /tmp/recall-restore/recall.db.gz
+```
+
+The image has no shell, so file steps run in a throwaway container. Any image with a shell works. `node:26-bookworm-slim` is already on the host from the build.
+
+</Step>
+<Step>
+
+### Check it before touching live data
+
+```bash
+sqlite3 /tmp/recall-restore/recall.db 'pragma integrity_check; select count(*) from memories'
+```
+
+</Step>
+<Step>
+
+### Swap it in
+
+Stop the app. Move the old `recall.db` and its `-wal` and `-shm` files aside (they must not sit next to the restored file), and copy the restored file in as uid 1000 so the app can write to it:
+
+```bash
+docker compose stop app
+docker run --rm --user 1000:1000 -v recall_data:/data -v /tmp/recall-restore:/restore:ro node:26-bookworm-slim \
+  sh -c 'rm -rf /data/pre-restore && mkdir /data/pre-restore && mv /data/recall.db* /data/pre-restore/ && cp /restore/recall.db /data/recall.db'
+```
+
+</Step>
+<Step>
+
+### Start and check
+
+```bash
+docker compose start app
+curl -s http://localhost:4800/health
+```
+
+Once everything looks right, remove the moved-aside files and the download:
+
+```bash
+docker run --rm -v recall_data:/data node:26-bookworm-slim rm -rf /data/pre-restore
+rm -r /tmp/recall-restore
+```
+
+</Step>
+</Steps>
+
+## What a restore brings back
+
+- Logins are whatever the snapshot holds. Someone who changed their password after it signs in with the old one, and passkeys added after it are gone.
+- A snapshot from before multi-user (migration `0004`) has no users. On boot the app recreates the first owner from `ADMIN_PASSWORD_HASH`. If that isn't set, create an owner with `create-user`.

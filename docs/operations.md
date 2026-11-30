@@ -2,6 +2,23 @@
 
 Running Recall as one container behind a Cloudflare tunnel, with snapshots before each deploy and a nightly backup to Cloudflare R2. The admin CLI and restore steps apply to any Docker install. The backup agent is an example for a macOS host with launchd; its paths are set at the top of `scripts/backup.sh` and in the plist.
 
+## Public routing
+
+A Cloudflare Worker (`apps/edge`) on the public hostname sends app paths through a Cloudflare tunnel to the container, and everything else to Cloudflare Pages, which serves the static site (`apps/site`). The container's port is published on the host's loopback interface only, so the tunnel is the only way in.
+
+| Path | Goes to |
+|---|---|
+| `/app/*` | the app (the dashboard) |
+| `/v1/*`, `/mcp`, `/health` | the app |
+| `/api/auth/*` | the app (sign-in and the OAuth server) |
+| `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/.well-known/openid-configuration` | the app (OAuth metadata) |
+| `/login`, `/search`, `/ask`, `/graph`, `/add`, `/keys`, `/settings/*`, `/invite/*` | the app, which answers `302` to the same page under `/app` |
+| everything else | Cloudflare Pages |
+
+App requests pass through untouched: method, headers, body, streaming responses, cookies and redirects. If Pages answers with a redirect to its own hostname, the worker rewrites it to the public one.
+
+The old-path redirects are temporary (`302`) on purpose. A cached permanent redirect from `/` would have hidden the landing page from anyone who visited during the switch.
+
 ## Deploy
 
 Pull the new commit in the compose project, run `scripts/pre-deploy.sh`, then
@@ -17,6 +34,10 @@ reruns `ops/install-backup.sh` when `scripts/backup.sh` differs from the install
 running build doesn't ship. That happens when a new image migrated the database and the deploy
 script then rolled back to `recall:prev`. Restore the newest pre-deploy backup (see Restore) or
 deploy the newer build again.
+
+### Deploy flow
+
+A push to `main` fires a GitHub webhook on the server, which runs the deploy script in the checkout. The script pulls with `git pull --ff-only`, takes a snapshot with `scripts/pre-deploy.sh` and stops if that fails, tags the running image as `recall:prev`, then runs `docker compose up --build --wait`, which blocks until `/health` is healthy. If the new image is healthy, it keeps running. If the build or the health check fails, the script retags `recall:prev` and starts it again. Either way, old images are pruned at the end, so each deploy keeps only one previous image. The deploy builds exactly what's on `main`, never local edits.
 
 The image's entrypoint is the admin CLI, `recall` (the server is `recall serve`). It opens
 `$DATA_DIR/recall.db` (`/data` in the container) and runs migrations like the app does. The image
@@ -41,7 +62,7 @@ docker compose exec -T app recall prune-backups /data/backups pre-deploy- 3   # 
 passed; a new workspace needs `--role owner` (the default).
 `--workspace` can be left out of `create-key` and `list-keys` while there is only one workspace.
 `-T` turns off the TTY so the redirected output holds only the key. Outside Docker, after the
-build in Develop: `cd apps/server && DATA_DIR=../app/data bin/recall list-keys`.
+build in the README's Development section: `cd apps/server && DATA_DIR=../app/data bin/recall list-keys`.
 
 ## Backups
 
@@ -85,26 +106,26 @@ sqlite3 /tmp/recall-restore/recall.db 'pragma integrity_check; select count(*) f
 Then swap it into the volume. The old files (including `-wal` and `-shm`, which must not sit
 next to the restored file) move to `/data/pre-restore/`, and the copy runs as uid 1000 (the
 app's user) so the app can write to it. The app image has no
-shell, so the file steps run in `node:24-bookworm-slim` (the image the build already uses):
+shell, so the file steps run in `node:26-bookworm-slim` (the image the build already uses):
 
 ```bash
 cd ~/recall   # the compose project
 docker compose stop app
-docker run --rm --user 1000:1000 -v recall_data:/data -v /tmp/recall-restore:/restore:ro node:24-bookworm-slim \
+docker run --rm --user 1000:1000 -v recall_data:/data -v /tmp/recall-restore:/restore:ro node:26-bookworm-slim \
   sh -c 'rm -rf /data/pre-restore && mkdir /data/pre-restore && mv /data/recall.db* /data/pre-restore/ && cp /restore/recall.db /data/recall.db'
 docker compose start app
 curl -s http://127.0.0.1:4800/health
 rm -r /tmp/recall-restore
 ```
 
-Once the app looks right, `docker run --rm -v recall_data:/data node:24-bookworm-slim rm -rf /data/pre-restore`.
+Once the app looks right, `docker run --rm -v recall_data:/data node:26-bookworm-slim rm -rf /data/pre-restore`.
 
 To restore a pre-deploy backup instead of an R2 object, copy it out of the volume first, then
 check and swap it the same way:
 
 ```bash
 cd ~/recall   # the compose project
-docker run --rm -v recall_data:/data:ro node:24-bookworm-slim ls -1 /data/backups/   # pre-deploy-<UTC timestamp>.db.gz, newest 3
+docker run --rm -v recall_data:/data:ro node:26-bookworm-slim ls -1 /data/backups/   # pre-deploy-<UTC timestamp>.db.gz, newest 3
 mkdir -p /tmp/recall-restore
 docker compose cp app:/data/backups/pre-deploy-20261109T081500Z.db.gz /tmp/recall-restore/recall.db.gz
 gunzip /tmp/recall-restore/recall.db.gz

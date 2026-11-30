@@ -74,7 +74,7 @@ The backfill links current facts that were never checked for people. It sends th
 
 In the job loop each job sends one batch and then queues the next one for the same container, so asks and new documents get their turn in between.
 
-It runs from the [admin CLI](/docs/self-hosting#admin-cli):
+It runs from the [admin CLI](/docs/self-hosting/admin-cli):
 
 ```bash
 # Queue one backfill job per container. The app's job loop runs them, one gateway call at a time.

@@ -3,16 +3,11 @@ import {
   BrainCircuit,
   Braces,
   Building,
-  Cable,
-  CircleCheck,
   Code,
   Container,
   Database,
-  DatabaseBackup,
-  Download,
   FileInput,
   FileText,
-  GitBranch,
   Globe,
   HardDrive,
   Inbox,
@@ -21,21 +16,15 @@ import {
   Lightbulb,
   ListChecks,
   MessageCircleQuestionMark,
-  PanelsTopLeft,
   Plug,
   Repeat,
-  RotateCcw,
   Route,
   Rows3,
   Search,
   Server,
-  SquareTerminal,
-  Tag,
   TextQuote,
-  Trash,
   UserRound,
   Users,
-  Webhook,
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { Arrow, Diagram, Fork, Group, Join, Node } from "./primitives"
@@ -59,13 +48,9 @@ const ROW_NODE = "@2xl:max-w-none @2xl:flex-1 @2xl:items-start"
 export function ArchitectureDiagram({ children }: Props) {
   return (
     <Diagram description={children}>
-      <Node icon={Globe} title="Request" detail="recall.zakiego.com/*" />
+      <Node icon={Globe} title="Agents and browsers" detail="REST, MCP, the dashboard" />
       <Arrow />
-      <Node icon={Route} title="Cloudflare Worker" detail="apps/edge" />
-      <Fork labels={["app paths", "everything else"]}>
-        <Node stack icon={Cable} title="Cloudflare tunnel" />
-        <Node stack icon={PanelsTopLeft} title="Cloudflare Pages" detail="apps/site" />
-      </Fork>
+      <Node icon={Route} title="Your proxy or tunnel" detail="TLS, optional on one machine" />
       <div className="flex flex-col @2xl:flex-row">
         <div className="flex min-w-0 flex-col @2xl:w-[calc((100%-0.75rem)/2)] @2xl:shrink-0">
           <Arrow />
@@ -157,33 +142,6 @@ export function AskDiagram({ children }: Props) {
       <Node icon={TextQuote} title="Citations" detail="[m3] → [1], made-up refs dropped" />
       <Arrow />
       <Node icon={Braces} title="Response" detail="answer, covered, citations, model, timingMs" />
-    </Diagram>
-  )
-}
-
-export function DeployDiagram({ children }: Props) {
-  return (
-    <Diagram description={children}>
-      <Node icon={GitBranch} title="Push to main" />
-      <Arrow />
-      <Node icon={Webhook} title="GitHub webhook" detail="on your server" />
-      <Arrow />
-      <Group icon={SquareTerminal} label="Deploy script">
-        <Node icon={Download} title="Pull" detail="git pull --ff-only" />
-        <Arrow />
-        <Node icon={DatabaseBackup} title="Snapshot" detail="scripts/pre-deploy.sh" />
-        <Arrow />
-        <Node icon={Tag} title="Tag the running image" detail=":prev" />
-        <Arrow />
-        <Node icon={Container} title="Build and start" detail="docker compose up --build --wait" />
-        <Fork join labels={["healthy", "fails"]}>
-          {[
-            <Node key="live" stack icon={CircleCheck} title="New image runs" />,
-            <Node key="back" stack icon={RotateCcw} title="Roll back" detail=":prev starts again" />,
-          ]}
-        </Fork>
-        <Node icon={Trash} title="Prune old images" />
-      </Group>
     </Diagram>
   )
 }

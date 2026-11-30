@@ -51,7 +51,7 @@ From a checkout of the repo:
    RECALL_COMPOSE_DIR=<the folder with compose.yaml> node integrations/claude-code/install.mjs
    ```
 
-   It copies the hook scripts to `~/.local/share/recall-hooks/`, so the hooks don't depend on the checkout. It creates a dedicated `claude-code-hooks` key with the [bundled CLI](/docs/self-hosting) in the Recall container and writes it to `~/.config/recall/hooks-key` with mode 600, without printing it. Set `RECALL_WORKSPACE` when the server has more than one workspace. Without `RECALL_COMPOSE_DIR`, or with `--no-key`, it skips the key. Last, it backs up `~/.claude/settings.json`, appends one `SessionStart` and one `SessionEnd` entry and leaves your other hooks alone. Running it again is safe.
+   It copies the hook scripts to `~/.local/share/recall-hooks/`, so the hooks don't depend on the checkout. It creates a dedicated `claude-code-hooks` key with the [bundled CLI](/docs/self-hosting/admin-cli) in the Recall container and writes it to `~/.config/recall/hooks-key` with mode 600, without printing it. Set `RECALL_WORKSPACE` when the server has more than one workspace. Without `RECALL_COMPOSE_DIR`, or with `--no-key`, it skips the key. Last, it backs up `~/.claude/settings.json`, appends one `SessionStart` and one `SessionEnd` entry and leaves your other hooks alone. Running it again is safe.
 
 3. Check it. Run the status command, then start and end a Claude Code session and read the log:
 

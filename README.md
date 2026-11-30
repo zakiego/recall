@@ -117,7 +117,7 @@ MCP tools: `get_playbook`, `add_memory`, `search_memories`, `ask_memory`, `get_p
 
 ## Deployment
 
-The Quick start's `docker compose` setup is the deployment. `docs/operations.md` and the [self-hosting docs](https://recall.zakiego.com/docs/self-hosting) cover deploys, backups and restores.
+The Quick start's `docker compose` setup is the deployment. `docs/operations.md` and the [self-hosting docs](https://recall.zakiego.com/docs/self-hosting) cover configuration, backups, restores and upgrades.
 
 ## Development
 

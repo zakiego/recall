@@ -6,7 +6,6 @@ import {
   ArchitectureDiagram,
   AskDiagram,
   ConceptsDiagram,
-  DeployDiagram,
   PipelineDiagram,
 } from "@/components/diagram/docs-diagrams"
 
@@ -16,8 +15,7 @@ export function getMDXComponents(components?: MDXComponents) {
       ArchitectureDiagram,
     AskDiagram,
     ConceptsDiagram,
-    DeployDiagram,
-    PipelineDiagram,
+      PipelineDiagram,
     Step,
     Steps,
     Tab,

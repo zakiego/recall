@@ -11,7 +11,7 @@ Recall has two ways in. People sign in to the dashboard at `/app` with a usernam
 - Usernames are 3 to 32 characters: letters, numbers, dots and `_`. They're matched without regard to case, and the casing you typed is kept for display. A username never changes once created.
 - Passwords are 12 to 256 characters. New passwords are hashed with scrypt. The older `pbkdf2$sha256$...` format from `ADMIN_PASSWORD_HASH` still verifies.
 - Every user has an email in the database, so each one gets a placeholder `<username>@users.recall.invalid`. The `.invalid` domain is reserved and can never receive mail. The UI never shows it.
-- Users are created three ways only: by the [admin CLI](/docs/self-hosting#admin-cli), by the first-boot bootstrap from `ADMIN_PASSWORD_HASH`, or by accepting an invite.
+- Users are created three ways only: by the [admin CLI](/docs/self-hosting/admin-cli), by the first-boot bootstrap from `ADMIN_PASSWORD_HASH`, or by accepting an invite.
 - A signed-in user changes their password and manages passkeys under **Account** in the sidebar (`/app/settings/account`).
 
 ## Passkeys
@@ -78,7 +78,7 @@ Each membership has one role per workspace.
 - It belongs to one workspace and only ever sees that workspace's data.
 - It's shown once, when created. Recall stores only its sha256 hash and the first 10 characters (for display).
 - Owners and admins create and revoke keys under **API keys** in the sidebar (`/app/settings/keys`). Every member can see the list: name, prefix, who created it, when it was created and last used, and whether it's revoked.
-- An operator with access to the server can also create, list and revoke keys with the [admin CLI](/docs/self-hosting#admin-cli).
+- An operator with access to the server can also create, list and revoke keys with the [admin CLI](/docs/self-hosting/admin-cli).
 - Send it as `Authorization: Bearer rcl_...` (or `X-API-Key: rcl_...`). A revoked key stops working on the next request.
 - `last used` is updated at most once a minute per key.
 

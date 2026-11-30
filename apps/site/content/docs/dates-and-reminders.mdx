@@ -63,4 +63,4 @@ How sending works:
 - Each reminder (fact, due date, lead time) is sent once. It is recorded before the email goes out and marked sent after, so a failed send is retried on the next run and a sent one never repeats. Editing a fact doesn't resend its reminder, but moving its due date does. Resend also gets an idempotency key, so a retry after a lost response can't deliver twice.
 - **Send a test email** on the settings page sends one email to the saved address with what's coming up. It records nothing.
 
-Email goes through [Resend](https://resend.com) and needs two environment variables, `RESEND_API_KEY` and `RECALL_EMAIL_FROM` (see [self-hosting](/docs/self-hosting#environment-variables)). Without them the app runs as usual, Upcoming and the settings page say email isn't configured, and nothing is sent.
+Email goes through [Resend](https://resend.com) and needs two environment variables, `RESEND_API_KEY` and `RECALL_EMAIL_FROM` (see [configuration](/docs/self-hosting/configuration)). Without them the app runs as usual, Upcoming and the settings page say email isn't configured, and nothing is sent.

@@ -1,0 +1,56 @@
+---
+title: Configuration
+description: Every environment variable Recall reads.
+---
+
+Recall reads its settings from the process environment. With Compose, copy `env.example` to `.env` next to `compose.yaml` and fill it in: it has every variable below with a placeholder. Secrets are only ever named here, never shown.
+
+## Required
+
+| Name | Meaning | Without it |
+|---|---|---|
+| `RECALL_URL` | Public base URL, origin only (the dashboard is at `/app` under it). Used as the auth base URL, the trusted origin, the WebAuthn origin, and the base for invite links. It must match the address in the browser exactly. Defaults to `http://localhost:4800` outside Compose | Compose won't start |
+| `GATEWAY_URL` | Base URL of an OpenAI-compatible endpoint, without `/v1`. Recall adds `/v1/chat/completions`. See [the LLM gateway](/docs/self-hosting#the-llm-gateway) | Compose won't start |
+| `GATEWAY_KEY` | Bearer key for the gateway | The server runs, but no facts are extracted and Ask answers `502` |
+| `SESSION_SECRET` | 32 or more random characters (`openssl rand -base64 48`). Signs the OAuth requests handed to the login and consent pages and encrypts OAuth client secrets, so keep it stable | The server runs, but login is off. API keys still work |
+
+## Models
+
+| Name | Meaning |
+|---|---|
+| `EXTRACT_MODEL` | Model for extraction, profiles and Ask. It has to be a model your endpoint serves. Defaults to `claude-haiku-5-5` |
+| `FALLBACK_MODEL` | Used when the gateway rejects `EXTRACT_MODEL`. Defaults to `claude-haiku-5-5` (no fallback) |
+
+## Optional
+
+| Name | Meaning |
+|---|---|
+| `ADMIN_PASSWORD_HASH` | Only read when there are no users: creates the first owner, `admin`, from this pbkdf2 hash. The password is 12 or more characters. Make the hash with `hash-password` (see [Admin CLI](/docs/self-hosting/admin-cli)). It contains `$`, so wrap the value in single quotes in `.env`. Has no effect once any user exists, and `create-user` is the simpler path |
+| `PASSKEY_RP_ID` | Passkey relying party id. Defaults to the hostname of `RECALL_URL` |
+| `RECALL_DEFAULT_CONTAINER` | Container used when a request names none. Defaults to `default` |
+| `DATA_DIR` | Where `recall.db`, `models/`, `uploads/` and `backups/` live. `/data` in the image, `./data` otherwise |
+| `RECALL_DB_PATH` | Override for the database file. Defaults to `recall.db` in `DATA_DIR` |
+| `MODELS_DIR` | Override for the model cache. Defaults to `models/` in `DATA_DIR` |
+| `RECALL_JOBS` | Set to `off` to run without the job loop. Nothing gets extracted, Ask returns `503`, and no reminder emails go out |
+| `RECALL_EMBED` | How the embedding model runs: `child` (a separate process that stops when idle) or `inline` (in the server process). `child` in the image, `inline` otherwise |
+| `RECALL_EMBED_IDLE_MS` | How long the embedding child waits idle before it stops. Defaults to 600000 (10 minutes). Compose sets 300000 |
+| `RECALL_AUTH_RATE_LIMIT` | Set to `off` to turn off the `/api/auth` rate limits. For tests only |
+| `HF_TOKEN` | A Hugging Face token, sent only to huggingface.co when the model downloads |
+| `RESEND_API_KEY` | A [Resend](https://resend.com) API key (sending access is enough) for [reminder emails](/docs/dates-and-reminders#email-reminders) |
+| `RECALL_EMAIL_FROM` | The sender for reminder emails, on a domain verified in Resend, like `Recall <reminders@example.com>`. Email needs both this and `RESEND_API_KEY`; without them the app runs and says email isn't configured |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID for the [Gmail connector](/docs/gmail) |
+| `GOOGLE_CLIENT_SECRET` | Its client secret |
+| `CONNECTOR_SECRET` | 32 or more random characters that encrypt stored connector tokens. The Gmail connector stays off until all three are set |
+
+## Outside Docker
+
+The image sets these itself. They matter when you run the binary directly.
+
+| Name | Meaning |
+|---|---|
+| `PORT` | The port the server listens on. Defaults to 3000 |
+| `HOST` | The interface it listens on. Defaults to every interface |
+| `ONNXRUNTIME_LIB` | Path to the ONNX Runtime library. Without it the binary looks in `lib/onnxruntime/<os-arch>` next to itself or one folder up |
+| `RECALL_WEB_DIR` | Serve the dashboard from this folder (a `vite build` output) instead of the copy built into the binary |
+
+The bare binary listens on 3000 while `RECALL_URL` defaults to `http://localhost:4800`, so set `RECALL_URL` to the address you open, or login answers `INVALID_ORIGIN`.
