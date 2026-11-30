@@ -20,7 +20,7 @@ curl -s http://localhost:4800/v1/documents/<id> -H "Authorization: Bearer $RECAL
 | The login page says "Login isn't set up on this server" | `SESSION_SECRET` is empty | Set it and restart |
 | The login page tells you to create the first owner | There are no users yet | `docker compose exec app recall create-user <name>`, see [Admin CLI](/docs/self-hosting/admin-cli) |
 | Login answers `403` with `INVALID_ORIGIN` | The browser's address isn't `RECALL_URL` | Make them match. `localhost` and `127.0.0.1` differ, and so do http and https. See [The address](/docs/self-hosting#the-address) |
-| Sign-in answers `429` for everyone | No proxy sets a client IP header, so all clients share one limit of 5 per minute | Wait a minute, or put a proxy in front that sets `X-Forwarded-For`. See [Putting it on the internet](/docs/self-hosting#putting-it-on-the-internet) |
+| Sign-in answers `429` for everyone | No proxy sets a client IP header, so all clients share one limit of 5 per minute | Wait a minute, or put a proxy in front that sets `X-Forwarded-For` and drops a client-sent `CF-Connecting-IP`. See [Putting it on the internet](/docs/self-hosting#putting-it-on-the-internet) |
 | zsh says "no matches found" for a curl | The URL has a `?` and no quotes, so zsh reads it as a file pattern | Quote the URL |
 
 ## Writes, search and Ask

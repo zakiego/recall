@@ -57,7 +57,7 @@ The proxy has to:
 
 - allow request bodies of 21 MB, for file uploads,
 - wait at least 120 s for a response, because `?wait=1` holds up to 120 s and Ask up to 90 s,
-- set `X-Forwarded-For` itself, because sign-in rate limits trust that header.
+- overwrite `X-Forwarded-For` with the real client address, and drop any `CF-Connecting-IP` and `X-Real-IP` the client sent (unless the proxy is Cloudflare, which sets `CF-Connecting-IP` itself). Sign-in rate limits trust the first of those three headers they find.
 
 The author's instance sits behind a Cloudflare tunnel. Caddy, nginx or any tunnel does the same job.
 
