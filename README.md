@@ -80,7 +80,7 @@ The [quickstart](https://recall.zakiego.com/docs/quickstart) has what each step 
 
 ## Configuration
 
-All configuration is environment variables. `env.example` lists every one with a placeholder.
+All configuration is environment variables. These are the ones to set first.
 
 | Variable | Required | What it does |
 |---|---|---|
@@ -89,15 +89,8 @@ All configuration is environment variables. `env.example` lists every one with a
 | `GATEWAY_URL` | yes | OpenAI-compatible base URL serving streamed `/v1/chat/completions` |
 | `GATEWAY_KEY` | yes | Bearer key for the gateway |
 | `EXTRACT_MODEL` | no | Model for extraction, profiles and Ask. Default `claude-haiku-5-5` |
-| `FALLBACK_MODEL` | no | Used when the gateway rejects `EXTRACT_MODEL`. Defaults to the same model |
-| `ADMIN_PASSWORD_HASH` | no | Read only when there are no users: creates user `admin`, owner of workspace Home, with this hash (`recall hash-password`) |
-| `RECALL_DEFAULT_CONTAINER` | no | Container used when a request names none. Default `default` |
-| `DATA_DIR` | no | Where `recall.db` and `models/` live. `/data` in the image |
-| `PASSKEY_RP_ID` | no | Passkey relying party id. Defaults to the hostname of `RECALL_URL` |
-| `RECALL_EMBED`, `RECALL_EMBED_IDLE_MS` | no | `child` in the Docker image, `inline` in a dev checkout, and how long the child waits idle before exiting |
-| `RECALL_JOBS` | no | `off` stops the job loop |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CONNECTOR_SECRET` | no | Gmail connector. Redirect URI `RECALL_URL/app/connectors/google/callback` |
-| `RESEND_API_KEY`, `RECALL_EMAIL_FROM` | no | Reminder emails through Resend |
+
+The [configuration page](https://recall.zakiego.com/docs/self-hosting/configuration) lists every variable. `env.example` has each with a placeholder.
 
 ## API and MCP
 
@@ -130,9 +123,12 @@ apps/server/scripts/fetch-onnxruntime.sh                                        
 (cd apps/server && go build -tags sqlite_fts5 -o bin/recall ./cmd/recall)
 (cd apps/server && DATA_DIR=../app/data bin/recall serve)   # API, MCP and jobs on :3000
 (cd apps/app && npx vite dev)                               # dashboard at http://localhost:4800/app, API proxied to :3000
+(cd apps/site && npx next dev --port 4810)                  # the landing page and docs at http://localhost:4810
 ```
 
 The server reads only its process environment, not an env file. Export your values first (`set -a; . ../app/.env; set +a`).
+
+The binary listens on port 3000 (`PORT`, `HOST`), and `RECALL_URL` defaults to `http://localhost:4800`, the Vite dev server. To serve a built dashboard from the binary instead, set `RECALL_WEB_DIR` to the build folder and `RECALL_URL` to the binary's own address. Admin commands need the same `DATA_DIR` as the server: `DATA_DIR=../app/data bin/recall list-users`.
 
 Tests:
 
