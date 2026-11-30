@@ -8,7 +8,7 @@ description: The unauthenticated health check, and what a 503 means.
 No authentication. The container's health check and the deploy script read its status, so anything that makes the app unsafe to serve turns it non-200.
 
 ```bash
-curl https://recall.zakiego.com/health
+curl http://localhost:4800/health
 ```
 
 When the app is healthy it returns `200` with the loaded sqlite-vec version:

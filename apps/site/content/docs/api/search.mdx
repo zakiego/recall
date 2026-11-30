@@ -15,7 +15,7 @@ Searches one container with SQLite FTS5 and sqlite-vec, merged with reciprocal r
 | `include` | array of `"memories"`, `"chunks"` | no | `["memories"]` | An empty array means `["memories"]` |
 
 ```bash
-curl -X POST https://recall.zakiego.com/v1/search \
+curl -X POST http://localhost:4800/v1/search \
   -H "Authorization: Bearer $RECALL_KEY" \
   -H "Content-Type: application/json" \
   -d '{"container":"alice","q":"sepatu lari","limit":5,"include":["memories","chunks"]}'

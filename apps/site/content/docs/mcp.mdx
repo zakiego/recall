@@ -8,7 +8,7 @@ Recall runs an MCP server at `/mcp`. It uses the same API keys and the same code
 ## Connect
 
 ```bash
-claude mcp add --transport http recall https://recall.zakiego.com/mcp --header "Authorization: Bearer rcl_..."
+claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer rcl_..."
 ```
 
 ### Claude on the web (custom connector)
@@ -17,7 +17,7 @@ claude.ai signs in with OAuth instead of a key. [Connect an agent](/docs/connect
 
 ### Other clients
 
-Any MCP client that speaks Streamable HTTP works the same way: point it at `https://recall.zakiego.com/mcp` and send the key in the `Authorization` header. Claude Desktop needs a local bridge. [Connect an agent](/docs/connect) has the config for each client, and the dashboard's Connect page fills in a key for you.
+Any MCP client that speaks Streamable HTTP works the same way: point it at `http://localhost:4800/mcp` and send the key in the `Authorization` header. Claude Desktop needs a local bridge. [Connect an agent](/docs/connect) has the config for each client, and the dashboard's Connect page fills in a key for you.
 
 ## Transport
 
@@ -27,14 +27,14 @@ Any MCP client that speaks Streamable HTTP works the same way: point it at `http
 - Auth: `Authorization: Bearer rcl_...` (or `X-API-Key`), or an OAuth access token (`rco_...`). Without either the server answers `401` with a `WWW-Authenticate` header that points OAuth clients at the protected resource metadata, and a JSON-RPC error:
 
 ```http
-WWW-Authenticate: Bearer realm="recall", resource_metadata="https://recall.zakiego.com/.well-known/oauth-protected-resource/mcp"
+WWW-Authenticate: Bearer realm="recall", resource_metadata="http://localhost:4800/.well-known/oauth-protected-resource/mcp"
 ```
 
 ```json
 { "jsonrpc": "2.0", "error": { "code": -32001, "message": "missing or invalid API key or access token" }, "id": null }
 ```
 
-- OAuth: the authorization server is at `https://recall.zakiego.com/api/auth` (metadata at `/.well-known/oauth-authorization-server`). It supports dynamic client registration, the authorization code flow with PKCE (S256) and refresh tokens. Access tokens last an hour and refresh tokens 30 days. Each token is tied to the workspace picked on the consent screen, and stops working if you leave that workspace.
+- OAuth: the authorization server is at `http://localhost:4800/api/auth` (metadata at `/.well-known/oauth-authorization-server`). It supports dynamic client registration, the authorization code flow with PKCE (S256) and refresh tokens. Access tokens last an hour and refresh tokens 30 days. Each token is tied to the workspace picked on the consent screen, and stops working if you leave that workspace.
 
 The server sends short instructions to the client on connect. They say what Recall is and point the agent at `get_playbook` for the rules, with the playbook's version (it changes whenever the rules do):
 

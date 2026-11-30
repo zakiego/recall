@@ -45,7 +45,7 @@ If Google later revokes access (you removed Recall at [myaccount.google.com/perm
 One message at a time, with an API key:
 
 ```bash
-curl -X POST $RECALL/v1/connectors/gmail/import -H "authorization: Bearer $KEY" \
+curl -X POST http://localhost:4800/v1/connectors/gmail/import -H "authorization: Bearer $RECALL_KEY" \
   -H 'content-type: application/json' -d '{"message_id":"18c2a1f0b9e4d701","container":"alice"}'
 # 202 {"id":"doc_...","container":"alice","status":"queued","sourceId":"gmail:18c2a1f0b9e4d701","duplicate":false}
 # again: 200 with "duplicate": true
@@ -80,7 +80,7 @@ The connector stays hidden behind a "not configured" note until all three keys b
 </Step>
 <Step>
 
-**Create the client.** Google Auth Platform, Clients, Create client. Application type: Web application. Authorized redirect URI: your `RECALL_URL` plus `/app/connectors/google/callback`, for example `https://recall.zakiego.com/app/connectors/google/callback`. No JavaScript origins are needed. Copy the client ID and secret.
+**Create the client.** Google Auth Platform, Clients, Create client. Application type: Web application. Authorized redirect URI: your `RECALL_URL` plus `/app/connectors/google/callback`, for example `http://localhost:4800/app/connectors/google/callback`, or `https://recall.example.com/app/connectors/google/callback` for a public instance. No JavaScript origins are needed. Copy the client ID and secret.
 
 </Step>
 <Step>

@@ -18,7 +18,7 @@ Recall has two ways in. People sign in to the dashboard at `/app` with a usernam
 
 After signing in with a password, a user can add a passkey under **Account**, and then use **Log in with a passkey** on the login page.
 
-- The relying party id (`rpID`) is the hostname of `RECALL_URL` (`recall.zakiego.com` in production), unless `PASSKEY_RP_ID` overrides it.
+- The relying party id (`rpID`) is the hostname of `RECALL_URL` (`recall.example.com` for `https://recall.example.com`), unless `PASSKEY_RP_ID` overrides it.
 - The WebAuthn origin is the origin of `RECALL_URL`.
 - Passkeys are bound to that hostname. Because the dashboard moved under `/app` on the same host and `/api/auth` stayed at the root, existing passkeys kept working.
 - A user can list and remove their own passkeys.
@@ -30,7 +30,7 @@ Owners and admins invite people from **Members** in the sidebar (`/app/settings/
 <Steps>
 <Step>
 
-**Create a link.** Pick a role and copy the link, `https://recall.zakiego.com/app/invite/<token>`. It's shown once, like an API key. Only the token's sha256 hash is stored.
+**Create a link.** Pick a role and copy the link, `http://localhost:4800/app/invite/<token>`. It's shown once, like an API key. Only the token's sha256 hash is stored.
 
 </Step>
 <Step>

@@ -14,7 +14,7 @@ Answers a question from the container's top 12 facts (plus 6 document chunks wit
 | `include_chunks` | boolean | no | `false` | Also read the 6 best-matching document chunks |
 
 ```bash
-curl -X POST https://recall.zakiego.com/v1/ask \
+curl -X POST http://localhost:4800/v1/ask \
   -H "Authorization: Bearer $RECALL_KEY" \
   -H "Content-Type: application/json" \
   -d '{"container":"alice","question":"What running shoes do I wear?","include_chunks":true}'

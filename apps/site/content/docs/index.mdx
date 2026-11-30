@@ -9,7 +9,7 @@ description: Recall is a self-hosted memory engine for AI agents. Send it text, 
 
 Recall is a long-term memory for AI agents. You send it raw material: a note, a chat transcript, a web page, a PDF. It pulls short facts out of that material, keeps them current as new content arrives, and serves them back through a REST API, an MCP server and a web dashboard.
 
-It runs as one Docker container with one SQLite file. The production instance lives at `https://recall.zakiego.com`.
+It runs as one Docker container with one SQLite file.
 
 ## What it does
 
@@ -34,19 +34,19 @@ Create an API key in the dashboard under **API keys** in the sidebar (`/app/sett
 export RECALL_KEY=rcl_...
 
 # Add something and wait for the facts it produced
-curl -X POST "https://recall.zakiego.com/v1/memories?wait=1" \
+curl -X POST "http://localhost:4800/v1/memories?wait=1" \
   -H "Authorization: Bearer $RECALL_KEY" \
   -H "Content-Type: application/json" \
   -d '{"container":"alice","content":"I switched from Adidas to Puma running shoes."}'
 
 # Search current facts
-curl -X POST https://recall.zakiego.com/v1/search \
+curl -X POST http://localhost:4800/v1/search \
   -H "Authorization: Bearer $RECALL_KEY" \
   -H "Content-Type: application/json" \
   -d '{"container":"alice","q":"what shoes"}'
 
 # Ask a question, get a cited answer
-curl -X POST https://recall.zakiego.com/v1/ask \
+curl -X POST http://localhost:4800/v1/ask \
   -H "Authorization: Bearer $RECALL_KEY" \
   -H "Content-Type: application/json" \
   -d '{"container":"alice","question":"What running shoes do I wear?"}'
@@ -55,7 +55,7 @@ curl -X POST https://recall.zakiego.com/v1/ask \
 To give Claude Code the same memory over MCP:
 
 ```bash
-claude mcp add --transport http recall https://recall.zakiego.com/mcp --header "Authorization: Bearer rcl_..."
+claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer rcl_..."
 ```
 
 ## Where things live

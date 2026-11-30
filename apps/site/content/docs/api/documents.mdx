@@ -8,7 +8,7 @@ description: Check a document's processing status, or delete it and its chunks.
 Returns one document without its text. Use it to poll an add that you didn't `wait` on.
 
 ```bash
-curl https://recall.zakiego.com/v1/documents/doc_... \
+curl http://localhost:4800/v1/documents/doc_... \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 
@@ -68,7 +68,7 @@ Deletes the document, its chunks and their index entries, and any upload still o
 Deleting a document is also how you ingest a `source_id` again.
 
 ```bash
-curl -X DELETE https://recall.zakiego.com/v1/documents/doc_... \
+curl -X DELETE http://localhost:4800/v1/documents/doc_... \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 

@@ -18,7 +18,7 @@ Lists the people in a container, most recently mentioned first.
 | `offset` | integer | no | `0` | `nextOffset` from the previous page |
 
 ```bash
-curl "https://recall.zakiego.com/v1/people?container=alice&q=northwind" \
+curl "http://localhost:4800/v1/people?container=alice&q=northwind" \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 
@@ -63,7 +63,7 @@ One person and the facts that mention them, newest first.
 | `history` | `1`, `0`, `true`, `false` | no | `false` | Also include older versions of those facts |
 
 ```bash
-curl "https://recall.zakiego.com/v1/people/per_..." -H "Authorization: Bearer $RECALL_KEY"
+curl "http://localhost:4800/v1/people/per_..." -H "Authorization: Bearer $RECALL_KEY"
 ```
 
 ```json

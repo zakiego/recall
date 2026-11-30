@@ -13,7 +13,7 @@ The rest of this page is the same config, by hand. Replace `rcl_...` with a key 
 ## Claude Code
 
 ```bash
-claude mcp add --transport http recall https://recall.zakiego.com/mcp --header "Authorization: Bearer rcl_..."
+claude mcp add --transport http recall http://localhost:4800/mcp --header "Authorization: Bearer rcl_..."
 ```
 
 Add `-s user` after `add` to use Recall in every project. Check it with `claude mcp list`, which should show `recall` as Connected.
@@ -31,14 +31,14 @@ Open Settings, Developer, Edit Config, merge the `recall` entry into `mcpServers
   "mcpServers": {
     "recall": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://recall.zakiego.com/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+      "args": ["-y", "mcp-remote", "http://localhost:4800/mcp", "--header", "Authorization:${AUTH_HEADER}"],
       "env": { "AUTH_HEADER": "Bearer rcl_..." }
     }
   }
 }
 ```
 
-The header value goes through `AUTH_HEADER` because Claude Desktop on Windows splits arguments that contain spaces. `mcp-remote` refuses plain `http://` unless the host is `localhost`, so a self-hosted server on another machine without TLS also needs `--allow-http` in `args`.
+The header value goes through `AUTH_HEADER` because Claude Desktop on Windows splits arguments that contain spaces. `mcp-remote` allows plain `http://` for `localhost`. A server on another machine without TLS also needs `--allow-http` in `args`.
 
 ## Claude on the web
 
@@ -56,7 +56,7 @@ Clients with a settings form take three values:
 
 | Field | Value |
 |---|---|
-| Server URL | `https://recall.zakiego.com/mcp` |
+| Server URL | `http://localhost:4800/mcp` |
 | Header name | `Authorization` |
 | Header value | `Bearer rcl_...` |
 
@@ -67,7 +67,7 @@ Claude Code's `.mcp.json` and Cursor's `mcp.json` take this shape. Other clients
   "mcpServers": {
     "recall": {
       "type": "http",
-      "url": "https://recall.zakiego.com/mcp",
+      "url": "http://localhost:4800/mcp",
       "headers": { "Authorization": "Bearer rcl_..." }
     }
   }
@@ -79,7 +79,7 @@ Claude Code's `.mcp.json` and Cursor's `mcp.json` take this shape. Other clients
 Any HTTP client works. Send the key as a Bearer token and name the container. See the [API reference](/docs/api) for every route.
 
 ```bash
-export RECALL_URL='https://recall.zakiego.com'
+export RECALL_URL='http://localhost:4800'
 export RECALL_KEY='rcl_...'
 
 curl "$RECALL_URL/v1/profile?container=alice" -H "Authorization: Bearer $RECALL_KEY"

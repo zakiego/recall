@@ -17,7 +17,7 @@ Lists current facts whose due date falls between `past_days` ago and `days` ahea
 | `limit` | integer | no | `200` | 1 to 500 |
 
 ```bash
-curl "https://recall.zakiego.com/v1/upcoming?container=alice&days=60&tz=Asia/Makassar" \
+curl "http://localhost:4800/v1/upcoming?container=alice&days=60&tz=Asia/Makassar" \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 

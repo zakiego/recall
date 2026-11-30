@@ -6,8 +6,10 @@ description: Base URL, authentication, errors, pagination and the list of /v1 ro
 ## Base URL
 
 ```text
-https://recall.zakiego.com
+http://localhost:4800
 ```
+
+That's the default Compose address. In general it's your instance's origin, the value of `RECALL_URL`.
 
 The API lives at `/v1/*`. The MCP server is at `/mcp` and the health check at `/health`, both at the root too.
 
@@ -16,7 +18,7 @@ The API lives at `/v1/*`. The MCP server is at `/mcp` and the health check at `/
 Every `/v1` route needs an API key in the `Authorization` header:
 
 ```bash
-curl https://recall.zakiego.com/v1/containers \
+curl http://localhost:4800/v1/containers \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 

@@ -13,7 +13,7 @@ Returns the stored profile of a container and its newest current facts. It reads
 | `q` | string | no | | up to 2,000 characters. When set, adds `searchResults` |
 
 ```bash
-curl "https://recall.zakiego.com/v1/profile?container=alice&q=shoes" \
+curl "http://localhost:4800/v1/profile?container=alice&q=shoes" \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 
