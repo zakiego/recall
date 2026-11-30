@@ -1,4 +1,10 @@
 {
   "title": "Recall",
-  "pages": ["index", "how-it-works", "concepts", "connect", "api", "mcp", "claude-code", "ask", "people", "dates-and-reminders", "gmail", "feeds", "auth", "self-hosting", "changelog"]
+  "pages": [
+    "---Start---", "index", "concepts", "connect",
+    "---Guides---", "ask", "people", "dates-and-reminders", "claude-code", "gmail", "feeds",
+    "---Reference---", "api", "mcp", "auth", "how-it-works",
+    "---Self-hosting---", "self-hosting",
+    "---Help---", "changelog"
+  ]
 }
