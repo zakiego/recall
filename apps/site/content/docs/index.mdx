@@ -9,30 +9,30 @@ description: Recall is a self-hosted memory engine for AI agents. Send it text, 
 
 Recall is a long-term memory for AI agents. You send it raw material: a note, a chat transcript, a web page, a PDF. It pulls short facts out of that material, keeps them current as new content arrives, and serves them back through a REST API, an MCP server and a web dashboard.
 
-It runs as one Docker container with one SQLite file.
+It runs on your own machine as one Docker container with one SQLite file. You bring an OpenAI-compatible LLM endpoint, which Recall uses to pull facts out of what you send. The [quickstart](/docs/quickstart) takes it from zero to a first memory.
 
 ## What it does
 
 - **Extracts facts.** Each document goes through an LLM that writes short English statements ("Prefers Puma running shoes"), each tagged as static (a stable trait) or dynamic (something that changes), with English and Indonesian search keywords.
 - **Keeps them current.** When new content changes a fact, Recall writes a new version and gives the old one an end date. Nothing is overwritten, so you can always see what it believed before.
 - **Flags real conflicts.** When two sources disagree and it isn't clear which is right, both facts stay current and get a review note for a human.
-- **Searches locally.** Search runs on SQLite FTS5 (keywords) and sqlite-vec (vectors), merged with reciprocal rank fusion. No LLM call is involved.
+- **Searches locally.** Keyword and vector search run inside SQLite, with no LLM call.
 - **Answers questions.** Ask writes a short answer from the top matching facts, with numbered citations that point at real memory ids.
 
 ## What it isn't
 
-- Not a hosted service. You run it yourself, and accounts are created by an operator or through an invite link.
+- Not a hosted service. You run it yourself, and accounts are created from the server's command line or through an invite link.
 - Not a vector database you query directly. You send content and get facts back. The chunks and vectors are an implementation detail.
 - Not a chat app. Ask answers one question at a time from stored facts and says so when memory doesn't cover it.
 - Not multi-node. One container, one background job at a time, one SQLite file.
 
-## The 30-second tour
+## A quick look
 
-Create an API key in the dashboard under **API keys** in the sidebar (`/app/settings/keys`), then:
+With an instance running (see the [quickstart](/docs/quickstart)) and a key in `RECALL_KEY`:
+
+A container is a named set of facts, here `alice`. Use one per person, project or team.
 
 ```bash
-export RECALL_KEY=rcl_...
-
 # Add something and wait for the facts it produced
 curl -X POST "http://localhost:4800/v1/memories?wait=1" \
   -H "Authorization: Bearer $RECALL_KEY" \
@@ -67,11 +67,14 @@ claude mcp add --transport http recall http://localhost:4800/mcp --header "Autho
 | `/mcp` | The MCP server, same key |
 | `/health` | Health check, no auth |
 | `/api/auth/*` | Sign-in, sessions and passkeys |
-| everything else | This site (landing page and docs) |
+| `/` | Redirects to `/app` |
+
+These docs aren't served by your instance.
 
 ## Read next
 
 <Cards>
+  <Card title="Quickstart" href="/docs/quickstart" description="Run Recall with Docker Compose and save a first memory." />
   <Card title="How it works" href="/docs/how-it-works" description="The pipeline from ingest to search, extraction, versions and Ask." />
   <Card title="Concepts" href="/docs/concepts" description="Workspaces, containers, facts, documents and jobs." />
   <Card title="REST API" href="/docs/api" description="Every /v1 route with parameters, curl and responses." />
@@ -79,5 +82,5 @@ claude mcp add --transport http recall http://localhost:4800/mcp --header "Autho
   <Card title="MCP" href="/docs/mcp" description="The MCP server and its eleven tools." />
   <Card title="Ask" href="/docs/ask" description="Grounded answers with citations." />
   <Card title="Auth" href="/docs/auth" description="Users, passkeys, invites, roles and API keys." />
-  <Card title="Self-hosting" href="/docs/self-hosting" description="Architecture, configuration, backups and deploys." />
+  <Card title="Self-hosting" href="/docs/self-hosting" description="Run, configure, back up and upgrade your own instance." />
 </Cards>
