@@ -61,11 +61,14 @@ It asks for a password of 12 or more characters, then prints `created alice (usr
 
 ### Log in and make a key
 
-Open `http://localhost:4800/app` and log in. Click **API keys** in the sidebar, then **Create API key**. Copy the key, it's shown once:
+Open `http://localhost:4800/app` and log in. Click **API keys** in the sidebar, then **New key**. Copy the key, it's shown once:
 
 ```bash
 export RECALL_KEY=rcl_...
 ```
+
+![The API keys page with one key](/docs/screenshots/keys-light.webp)
+![The API keys page with one key](/docs/screenshots/keys-dark.webp)
 
 Or make one from the terminal:
 
@@ -120,6 +123,10 @@ Ask returns an `answer` like `"Runs in Puma running shoes [1]."`, `"covered":tru
 ### See it in the dashboard
 
 The Memories page shows the fact. These writes named no container, so they went to `default`, the container the dashboard opens on. A write that names a container shows up after you pick it in the **Container** switcher in the header.
+
+
+![The Memories page: a profile summary and a list of facts](/docs/screenshots/memories-light.webp)
+![The Memories page: a profile summary and a list of facts](/docs/screenshots/memories-dark.webp)
 
 </Step>
 <Step>
