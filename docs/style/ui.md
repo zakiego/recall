@@ -132,7 +132,7 @@ One row inside the container, under a hairline, 13px, dim, with 40px above and b
 
 ## Screenshots
 
-- They live in `docs/screenshots/`, named `<surface>-<page>-<width>.<ext>`: `app-chats-desktop.png`, `app-chats-390.png`. The surface is `app`, `site` or `docs`. Add `-dark` or `-light` only when both exist.
-- They come from a local build with sample data, never from a live instance, and show no real names or content.
+- They live in the site's assets at `apps/site/public/docs/screenshots/`, as a pair per screen named `<page>-light.<ext>` and `<page>-dark.<ext>`. `scripts/docs-screenshots.mjs` takes them all from a throwaway instance with made-up data, so retake them with it instead of by hand.
+- They come from that script, never from a live instance, and show no real names or content.
 - Every image has width, height and real alt text.
 - A PR that changes something visible shows a before and after pair in its body. Those aren't committed.
