@@ -3,6 +3,10 @@ title: Overview
 description: Recall is a self-hosted memory engine for AI agents. Send it text, chats, URLs or files, and it keeps a current set of facts you can search, read and ask about.
 ---
 
+<Callout type="info" title="Experimental">
+  Recall is still early. Things may change between releases, so keep a backup of anything you care about.
+</Callout>
+
 Recall is a long-term memory for AI agents. You send it raw material: a note, a chat transcript, a web page, a PDF. It pulls short facts out of that material, keeps them current as new content arrives, and serves them back through a REST API, an MCP server and a web dashboard.
 
 It runs as one Docker container with one SQLite file. The production instance lives at `https://recall.zakiego.com`.
