@@ -20,7 +20,7 @@ curl https://recall.zakiego.com/v1/containers \
   -H "Authorization: Bearer $RECALL_KEY"
 ```
 
-- Keys start with `rcl_`. Create them in the dashboard under Settings, API keys (owners and admins), or with the admin CLI. A key is shown once.
+- Keys start with `rcl_`. Create them in the dashboard under **API keys** in the sidebar (`/app/settings/keys`, owners and admins), or with the admin CLI. A key is shown once.
 - A key belongs to one workspace. Every request made with it reads and writes only that workspace. The body never picks the workspace.
 - An `X-API-Key: rcl_...` header works too when there's no `Authorization` header.
 - A missing, unknown or revoked key gets `401`.

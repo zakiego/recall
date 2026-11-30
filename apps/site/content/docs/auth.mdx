@@ -12,11 +12,11 @@ Recall has two ways in. People sign in to the dashboard at `/app` with a usernam
 - Passwords are 12 to 256 characters. New passwords are hashed with scrypt (Better Auth's format). The older `pbkdf2$sha256$...` format from `ADMIN_PASSWORD_HASH` still verifies.
 - Every user has an email in the database (Better Auth required one), so each one gets a placeholder `<username>@users.recall.invalid`. The `.invalid` domain is reserved and can never receive mail. The UI never shows it.
 - Users are created three ways only: by the [admin CLI](/docs/self-hosting#admin-cli), by the first-boot bootstrap from `ADMIN_PASSWORD_HASH`, or by accepting an invite.
-- A signed-in user changes their password and manages passkeys in Settings, Account.
+- A signed-in user changes their password and manages passkeys under **Account** in the sidebar (`/app/settings/account`).
 
 ## Passkeys
 
-After signing in with a password, a user can add a passkey in Settings, Account, and then use "Sign in with a passkey" on the login page.
+After signing in with a password, a user can add a passkey under **Account**, and then use **Log in with a passkey** on the login page.
 
 - The relying party id (`rpID`) is the hostname of `RECALL_URL` (`recall.zakiego.com` in production), unless `PASSKEY_RP_ID` overrides it.
 - The WebAuthn origin is the origin of `RECALL_URL`.
@@ -25,7 +25,7 @@ After signing in with a password, a user can add a passkey in Settings, Account,
 
 ## Invites
 
-Owners and admins invite people from Settings, Members.
+Owners and admins invite people from **Members** in the sidebar (`/app/settings/members`).
 
 <Steps>
 <Step>
@@ -50,7 +50,7 @@ Rules:
 - Single use: the invite is claimed and the membership written in one transaction, so two people can't use the same link.
 - Only owners can create owner invites. Admins can invite admins and members.
 - A link only works while its creator could still create it. Removing the creator from the workspace revokes their pending links. Demoting them revokes the links at roles they can no longer hand out. Acceptance checks the creator's current role again.
-- Owners and admins can revoke a pending link from Settings, Members.
+- Owners and admins can revoke a pending link from **Members**.
 - An invalid link says so plainly: not valid, already used, revoked or expired.
 
 ## Roles
@@ -77,7 +77,7 @@ Each membership has one role per workspace.
 - A key looks like `rcl_` followed by 32 random characters.
 - It belongs to one workspace and only ever sees that workspace's data.
 - It's shown once, when created. Recall stores only its sha256 hash and the first 10 characters (for display).
-- Owners and admins create and revoke keys in Settings, API keys. Every member can see the list: name, prefix, who created it, when it was created and last used, and whether it's revoked.
+- Owners and admins create and revoke keys under **API keys** in the sidebar (`/app/settings/keys`). Every member can see the list: name, prefix, who created it, when it was created and last used, and whether it's revoked.
 - An operator with access to the server can also create, list and revoke keys with the [admin CLI](/docs/self-hosting#admin-cli).
 - Send it as `Authorization: Bearer rcl_...` (or `X-API-Key: rcl_...`). A revoked key stops working on the next request.
 - `last used` is updated at most once a minute per key.
