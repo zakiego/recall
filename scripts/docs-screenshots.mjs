@@ -359,8 +359,9 @@ async function main() {
   }
   const models = path.join(repo, "apps/app/data/models")
   if (!existsSync(models) || readdirSync(models).length === 0) fail("no e5 model in apps/app/data/models (see AGENTS.md)")
-  const ortDir = path.join(repo, "apps/server/lib/onnxruntime", // fetch-onnxruntime.sh names the folder <os>-<arch> with Go's arch names.
-  `${process.platform === "win32" ? "windows" : process.platform}-${process.arch === "x64" ? "amd64" : process.arch}`)
+  // fetch-onnxruntime.sh names the folder <os>-<arch> with Go's arch names.
+  const ortDir = path.join(repo, "apps/server/lib/onnxruntime",
+    `${process.platform === "win32" ? "windows" : process.platform}-${process.arch === "x64" ? "amd64" : process.arch}`)
   const ortLib = existsSync(ortDir) && readdirSync(ortDir).find((f) => f.startsWith("libonnxruntime"))
   if (!ortLib) fail(`no ONNX Runtime in ${path.relative(repo, ortDir)}: run apps/server/scripts/fetch-onnxruntime.sh`)
 
