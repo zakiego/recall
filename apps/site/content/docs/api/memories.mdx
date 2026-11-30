@@ -127,7 +127,11 @@ curl -X POST "https://recall.zakiego.com/v1/memories?wait=1" \
       "keywords": "shoes sneakers running footwear sepatu lari merek brand puma",
       "kind": "dynamic",
       "supersedesId": "mem_...",
-      "reviewNote": null
+      "reviewNote": null,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null
     }
   ],
   "invalidated": 0
@@ -226,6 +230,7 @@ curl "https://recall.zakiego.com/v1/memories?container=alice&limit=2" \
       "validTo": null,
       "createdAt": 1762675200000,
       "reviewNote": null,
+      "conflictsWithId": null,
       "eventDate": null,
       "eventPrecision": null,
       "dueDate": null,
@@ -245,6 +250,11 @@ curl "https://recall.zakiego.com/v1/memories?container=alice&limit=2" \
       "validTo": null,
       "createdAt": 1762588800000,
       "reviewNote": null,
+      "conflictsWithId": null,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null,
       "versions": 1
     }
   ],
@@ -282,7 +292,12 @@ curl https://recall.zakiego.com/v1/memories/mem_... \
     "validFrom": 1762675200000,
     "validTo": null,
     "createdAt": 1762675200000,
-    "reviewNote": null
+    "reviewNote": null,
+    "conflictsWithId": null,
+    "eventDate": null,
+    "eventPrecision": null,
+    "dueDate": null,
+    "duePrecision": null
   },
   "history": [
     {
@@ -297,7 +312,12 @@ curl https://recall.zakiego.com/v1/memories/mem_... \
       "validFrom": 1762588800000,
       "validTo": 1762675200000,
       "createdAt": 1762588800000,
-      "reviewNote": null
+      "reviewNote": null,
+      "conflictsWithId": null,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null
     },
     {
       "id": "mem_new...",
@@ -311,7 +331,12 @@ curl https://recall.zakiego.com/v1/memories/mem_... \
       "validFrom": 1762675200000,
       "validTo": null,
       "createdAt": 1762675200000,
-      "reviewNote": null
+      "reviewNote": null,
+      "conflictsWithId": null,
+      "eventDate": null,
+      "eventPrecision": null,
+      "dueDate": null,
+      "duePrecision": null
     }
   ]
 }
@@ -357,7 +382,12 @@ curl -X PATCH https://recall.zakiego.com/v1/memories/mem_... \
     "validFrom": 1762761600000,
     "validTo": null,
     "createdAt": 1762761600000,
-    "reviewNote": null
+    "reviewNote": null,
+    "conflictsWithId": null,
+    "eventDate": null,
+    "eventPrecision": null,
+    "dueDate": null,
+    "duePrecision": null
   }
 }
 ```
@@ -401,7 +431,12 @@ curl -X DELETE https://recall.zakiego.com/v1/memories/mem_... \
     "validFrom": 1762675200000,
     "validTo": 1762761600000,
     "createdAt": 1762675200000,
-    "reviewNote": null
+    "reviewNote": null,
+    "conflictsWithId": null,
+    "eventDate": null,
+    "eventPrecision": null,
+    "dueDate": null,
+    "duePrecision": null
   }
 }
 ```
