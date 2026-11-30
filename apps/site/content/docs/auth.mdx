@@ -98,7 +98,7 @@ Each membership has one role per workspace.
 
 ## Rate limits
 
-All limits are in memory, per client IP (the `CF-Connecting-IP` header, then `X-Forwarded-For`, then `X-Real-IP`), in 60-second windows.
+All limits are in memory. Unless a row says otherwise, they count per client IP (the `CF-Connecting-IP` header, then `X-Forwarded-For`, then `X-Real-IP`), in 60-second windows.
 
 | What | Limit |
 |---|---|
@@ -106,7 +106,15 @@ All limits are in memory, per client IP (the `CF-Connecting-IP` header, then `X-
 | Passkey sign-in (verify) | 5 per minute |
 | Passkey sign-in (get options) | 10 per minute |
 | Password change | 5 per minute |
+| `/oauth2/register` | 5 per minute |
+| `/oauth2/client/rotate-keys` | 5 per minute |
+| `/oauth2/token` | 20 per minute |
+| `/oauth2/authorize` | 30 per minute |
+| `/oauth2/revoke` | 30 per minute |
+| `/oauth2/userinfo` | 60 per minute |
 | Everything else under `/api/auth` | 100 per minute |
 | Invite lookup and acceptance | 10 per minute |
+| Ask, REST and MCP together | 60 per 10 minutes per API key (not per IP) |
+| Test reminder email | 5 per 10 minutes per user (not per IP) |
 
-The REST API and MCP have no rate limits.
+With no `CF-Connecting-IP`, `X-Forwarded-For` or `X-Real-IP` header, every client shares one bucket, so an instance reached without a proxy allows 5 sign-ins per minute in total. IPv6 addresses are counted per /64.

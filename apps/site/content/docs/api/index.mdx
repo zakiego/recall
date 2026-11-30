@@ -56,6 +56,7 @@ Errors share one shape:
 | 404 | `not_found` | No such memory or document in this workspace. |
 | 409 | `not_current` | You tried to edit or resolve a memory that was superseded or deleted. |
 | 413 | `too_large` | The uploaded file is over 20 MB. |
+| 429 | `rate_limited` | Ask only: more than 60 asks in 10 minutes on one key. `Retry-After` says how many seconds to wait. |
 | 500 | `internal` | Anything unexpected. `message` has the error text. |
 | 502 | `gateway_error`, `bad_answer`, `gateway_unreachable` | Ask only: the LLM gateway failed, its reply couldn't be read, or it couldn't be reached. |
 | 503 | `jobs_disabled` | Ask only: the job loop is turned off on this server. |
@@ -67,7 +68,7 @@ Only `GET /v1/memories` pages. It returns `nextCursor`. Pass it back as `?cursor
 
 ## Rate limits
 
-There are no rate limits on `/v1` or `/mcp`. The sign-in and invite endpoints have their own limits, listed in [Auth](/docs/auth#rate-limits).
+Only Ask is limited: 60 asks per API key per 10 minutes, counting REST and MCP together. Past that it answers `429` with a `Retry-After` header. The sign-in and invite endpoints have their own limits, listed in [Auth](/docs/auth#rate-limits).
 
 ## Routes
 

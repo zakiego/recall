@@ -150,6 +150,8 @@ Asks a question in English or Indonesian and returns a short answer written only
 
 Errors (timeout after 90 s, gateway failures) come back as a tool error whose text is the same message the REST API returns.
 
+Asks are limited to 60 per API key per 10 minutes, counted together with REST asks. An OAuth connection with no key is counted per workspace. Past the limit the tool returns the `rate_limited` error. The dashboard's Ask isn't limited.
+
 ### get_profile
 
 A short summary of who the subject is (static) and what's going on now (dynamic), plus the facts behind it.
