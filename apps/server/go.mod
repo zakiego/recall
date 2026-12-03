@@ -42,7 +42,7 @@ require (
 
 require (
 	github.com/go-webauthn/webauthn v0.18.2
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.0
 	golang.org/x/crypto v0.59.0
 	golang.org/x/text v0.44.0
 )
