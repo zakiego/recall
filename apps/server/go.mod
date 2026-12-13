@@ -8,7 +8,7 @@ require (
 	golang.org/x/net v0.63.0
 )
 
-require golang.org/x/sys v0.50.0
+require golang.org/x/sys v0.51.0
 
 require (
 	codeberg.org/readeck/go-readability/v2 v2.1.3
@@ -43,6 +43,6 @@ require (
 require (
 	github.com/go-webauthn/webauthn v0.18.2
 	github.com/modelcontextprotocol/go-sdk v1.9.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/text v0.44.0
 )
