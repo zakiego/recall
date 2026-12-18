@@ -3,9 +3,9 @@ module github.com/zakiego/recall/apps/server
 go 1.26.0
 
 require (
-	github.com/mattn/go-sqlite3 v1.14.53
+	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/yalue/onnxruntime_go v1.38.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.65.0
 )
 
 require golang.org/x/sys v0.51.0
@@ -14,7 +14,7 @@ require (
 	codeberg.org/readeck/go-readability/v2 v2.1.3
 	github.com/dlclark/regexp2 v1.12.0
 	github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e
-	golang.org/x/term v0.48.0
+	golang.org/x/term v0.49.0
 )
 
 require (
@@ -42,7 +42,7 @@ require (
 
 require (
 	github.com/go-webauthn/webauthn v0.18.2
-	github.com/modelcontextprotocol/go-sdk v1.9.0
-	golang.org/x/crypto v0.60.0
-	golang.org/x/text v0.44.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
+	golang.org/x/crypto v0.61.0
+	golang.org/x/text v0.45.0
 )
